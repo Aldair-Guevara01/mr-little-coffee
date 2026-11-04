@@ -3,14 +3,19 @@
 ## Estado de esta preparación
 
 Los archivos `azure-pipelines.yml` y `sonar-project.properties` están preparados
-para SonarQube Server con la extensión oficial de Azure DevOps 8.x. La captura
-del laboratorio confirma la clave del proyecto y el servidor en la computadora
-del compañero. Todavía falta verificar la versión, la conexión y el pool reales.
+para SonarQube Server con la extensión oficial de Azure DevOps 8.x. Azure confirma
+la extensión 8.2.4 y el agente `Agente-MrLittleCoffe` online y habilitado en el pool
+`Default`. El pipeline `MrLittleCoffee - Calidad SonarQube` tiene el identificador
+1 y utiliza el YAML del repositorio. El acceso a la conexión y a la cola se ha
+autorizado para ese pipeline. Falta verificar la versión del servidor y
+la conectividad de la conexión de servicio desde el agente.
 No se ha ejecutado un análisis desde esta preparación; no hay métricas nuevas
 que reportar.
 
 Repositorio de destino confirmado:
 [MrLittleCoffee en Azure Repos](https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_git/MrLittleCoffee), rama `main`.
+
+[Pipeline de calidad](https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_build?definitionId=1).
 
 Si la instalación es SonarQube Cloud, debe adaptarse a sus tareas y conexión;
 no son intercambiables con las tareas de SonarQube Server.
@@ -53,9 +58,11 @@ producción rechaza activar ese modo.
    `MrLittleCoffee_MrLittleCoffee_ea09a177-1ff3-4aeb-9f54-fdf905cf693a`.
    Falta verificar versión y edición. Ese localhost solo sirve desde un agente
    que se ejecute en la misma computadora.
-3. Nombre del pool y un agente online que pueda alcanzar el servidor SonarQube.
-4. Extensión oficial SonarQube Server 8.x instalada en Azure DevOps y una conexión
-   de servicio existente autorizada para este pipeline.
+3. Pool `Default`, agente `Agente-MrLittleCoffe`, versión 5.281.1. El YAML exige
+   ese agente para que localhost corresponda a la computadora del compañero.
+4. Extensión oficial SonarQube Server 8.2.4 instalada. La conexión existente es
+   `SonarQube-MrLittleCoffee`; su URL debe corresponder al protocolo real del
+   servidor. La conexión está autorizada para este pipeline.
 
 El token debe introducirse únicamente en la conexión de servicio de Azure.
 No debe pegarse en chats, YAML, archivos de propiedades o comandos versionados.
@@ -75,9 +82,10 @@ por tener Java instalado.
 
 1. Abrir Pipelines, crear o seleccionar el pipeline del repositorio y escoger
    el archivo `azure-pipelines.yml` de la raíz.
-2. Ejecutarlo en `main` con los valores reales de `agentPoolName`,
-   `sonarServiceConnection` y `sonarProjectKey`. Los nombres por defecto son
-   ejemplos pendientes de comprobar, no recursos detectados en Azure.
+2. Ejecutarlo en `main` con los valores de `agentPoolName`, `agentName`,
+   `sonarServiceConnection` y `sonarProjectKey`. Los valores por defecto ya
+   corresponden a los recursos detectados en Azure; deben revisarse si cambia
+   la computadora que aloja SonarQube.
 3. Autorizar el uso de la conexión y el pool según los permisos del proyecto.
 4. Revisar instalación, tipos, lint, pruebas, compilación, análisis y publicación.
 5. Abrir el análisis del proyecto importado y comprobar la revisión Git, la

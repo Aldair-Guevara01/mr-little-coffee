@@ -8,10 +8,14 @@ parameters:
     displayName: Agent pool with access to SonarQube Server
     type: string
     default: Default
+  - name: agentName
+    displayName: Agent on the same computer as SonarQube Server
+    type: string
+    default: Agente-MrLittleCoffe
   - name: sonarServiceConnection
     displayName: Existing SonarQube Server service connection
     type: string
-    default: SonarQube
+    default: SonarQube-MrLittleCoffee
   - name: sonarProjectKey
     displayName: Exact key of the imported SonarQube project
     type: string
@@ -19,6 +23,8 @@ parameters:
 
 pool:
   name: ${{ parameters.agentPoolName }}
+  demands:
+    - Agent.Name -equals ${{ parameters.agentName }}
 
 steps:
   - checkout: self
