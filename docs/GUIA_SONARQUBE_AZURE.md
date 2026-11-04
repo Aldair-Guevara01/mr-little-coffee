@@ -61,8 +61,8 @@ producción rechaza activar ese modo.
 3. Pool `Default`, agente `Agente-MrLittleCoffe`, versión 5.281.1. El YAML exige
    ese agente para que localhost corresponda a la computadora del compañero.
 4. Extensión oficial SonarQube Server 8.2.4 instalada. La conexión existente es
-   `SonarQube-MrLittleCoffee`; su URL debe corresponder al protocolo real del
-   servidor. La conexión está autorizada para este pipeline.
+   `SonarQube-MrLittleCoffee`, con URL `http://localhost:9000` confirmada en Azure.
+   La conexión está autorizada para este pipeline.
 
 El token debe introducirse únicamente en la conexión de servicio de Azure.
 No debe pegarse en chats, YAML, archivos de propiedades o comandos versionados.
@@ -103,6 +103,15 @@ quality profile/gate y sus umbrales. Del análisis completado, recoger errores
 de fiabilidad, vulnerabilidades, hotspots y su revisión, mantenibilidad,
 deuda técnica/esfuerzo de remediación, duplicación y cobertura cuando exista.
 Los nombres de las categorías dependen de la versión y el modo de SonarQube.
+
+El pipeline publica el artefacto descargable `sonar-quality` con un informe JSON.
+El colector se ejecuta en el agente, consulta las API de SonarQube en modo lectura
+y conserva el identificador del análisis y la revisión Git. Antes de incluir
+medidas, comprueba que el procesamiento terminó y que corresponden al mismo
+análisis; las métricas ausentes se mantienen como no disponibles.
+Si la conexión no permite consultar las medidas o no se completó el análisis,
+el JSON registra ese estado y no presenta resultados como si fueran exitosos.
+El resultado original del quality gate se conserva.
 
 Todavía no hay un informe LCOV validado para estas pruebas. La configuración
 no inventa cobertura ni elimina código para mejorar el porcentaje. Si el

@@ -85,3 +85,19 @@ jobs:
         condition: succeededOrFailed()
         inputs:
           pollingTimeoutSec: '300'
+
+      - script: node scripts/collect-sonar-metrics.cjs
+        displayName: Export analysis metrics for the lab report
+        condition: succeededOrFailed()
+        env:
+          SONAR_ENDPOINT: $(SONAR_ENDPOINT)
+          SONAR_SCANNER_REPORTTASKFILE: $(SONAR_SCANNER_REPORTTASKFILE)
+          SONAR_SERVER_VERSION: $(SONAR_SERVER_VERSION)
+          SONAR_METRICS_OUTPUT: $(Build.ArtifactStagingDirectory)/sonar-quality
+
+      - task: PublishPipelineArtifact@1
+        displayName: Publish quality report
+        condition: succeededOrFailed()
+        inputs:
+          targetPath: $(Build.ArtifactStagingDirectory)/sonar-quality
+          artifact: sonar-quality
