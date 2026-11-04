@@ -9,3 +9,8 @@ out
 backend/dist/
 backend/node_modules/
 *.tsbuildinfo
+.scannerwork/
+.sonar/
+coverage/
+.nyc_output/
+test-results/

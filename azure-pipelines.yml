@@ -1,0 +1,78 @@
+# Run manually on main after selecting the existing agent pool,
+# SonarQube Server service connection and imported project key.
+trigger: none
+pr: none
+
+parameters:
+  - name: agentPoolName
+    displayName: Agent pool with access to SonarQube Server
+    type: string
+    default: Default
+  - name: sonarServiceConnection
+    displayName: Existing SonarQube Server service connection
+    type: string
+    default: SonarQube
+  - name: sonarProjectKey
+    displayName: Exact key of the imported SonarQube project
+    type: string
+    default: SET_EXISTING_PROJECT_KEY
+
+pool:
+  name: ${{ parameters.agentPoolName }}
+
+steps:
+  - checkout: self
+    fetchDepth: 0
+    clean: false
+
+  - task: UseNode@1
+    displayName: Use Node.js 24
+    inputs:
+      version: 24.x
+
+  - script: >-
+      node -e "const k=process.env.SONAR_PROJECT_KEY; if(!k || k==='SET_EXISTING_PROJECT_KEY' || !/^[A-Za-z0-9_.:-]+$/.test(k) || /^[0-9]+$/.test(k)){console.error('Set the exact key of the existing imported SonarQube project.'); process.exit(1);}"
+    displayName: Validate imported project key
+    env:
+      SONAR_PROJECT_KEY: ${{ parameters.sonarProjectKey }}
+
+  - script: npm install --global pnpm@9.4.0
+    displayName: Install pinned pnpm version
+
+  - script: pnpm install --frozen-lockfile
+    displayName: Install workspace dependencies
+
+  - task: SonarQubePrepare@8
+    displayName: Prepare SonarQube Server analysis
+    inputs:
+      SonarQube: ${{ parameters.sonarServiceConnection }}
+      scannerMode: cli
+      configMode: file
+      configFile: sonar-project.properties
+      extraProperties: |
+        sonar.projectKey=${{ parameters.sonarProjectKey }}
+        sonar.projectName=Mr. Little Coffee
+
+  - script: pnpm typecheck
+    displayName: Check frontend, backend and ERP types
+
+  - script: pnpm lint
+    displayName: Lint workspace
+
+  - script: pnpm test
+    displayName: Run frontend and backend unit tests
+
+  - script: pnpm build
+    displayName: Build frontend, backend and ERP
+    env:
+      NEXT_VERIFY: '1'
+      NEXT_TELEMETRY_DISABLED: '1'
+
+  - task: SonarQubeAnalyze@8
+    displayName: Analyze source and wait for quality gate
+
+  - task: SonarQubePublish@8
+    displayName: Publish SonarQube quality gate
+    condition: succeededOrFailed()
+    inputs:
+      pollingTimeoutSec: '300'

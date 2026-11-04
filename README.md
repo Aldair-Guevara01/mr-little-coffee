@@ -49,3 +49,5 @@ Para detener los procesos creados por el lanzador: `pnpm demo:stop`. Las opcione
 La instalación se hace una sola vez desde la raíz, con `pnpm-workspace.yaml` y el único `pnpm-lock.yaml`. La configuración local corresponde a `frontend/.env.local` y `backend/.env`; sus ejemplos están en cada carpeta. `.local/` conserva la base de demostración y secretos locales: no se elimina ni se publica.
 
 `scripts/` contiene los lanzadores y comprobadores compartidos. `docs/` conserva la [guía completa](docs/GUIA_EJECUCION.md), el [reporte de implementación y verificaciones](docs/REPORTE_SPRINTS_2_3.md) y su evidencia.
+
+Para evaluar calidad en Azure DevOps está preparada la [guía de SonarQube](docs/GUIA_SONARQUBE_AZURE.md), con el YAML y alcance de análisis. La conexión, el agente y la clave del proyecto deben verificarse antes de ejecutar el pipeline.

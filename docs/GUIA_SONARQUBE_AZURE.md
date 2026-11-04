@@ -1,0 +1,108 @@
+# Evaluación de calidad con Azure DevOps y SonarQube
+
+## Estado de esta preparación
+
+Los archivos `azure-pipelines.yml` y `sonar-project.properties` están preparados
+para SonarQube Server con la extensión oficial de Azure DevOps 8.x. Todavía falta
+verificar la URL y versión de la instalación del laboratorio, su proyecto
+importado, la conexión y el pool reales. No se ha ejecutado un análisis desde
+esta preparación; no hay métricas nuevas que reportar.
+
+Repositorio de destino confirmado:
+[MrLittleCoffee en Azure Repos](https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_git/MrLittleCoffee), rama `main`.
+
+Si la instalación es SonarQube Cloud, debe adaptarse a sus tareas y conexión;
+no son intercambiables con las tareas de SonarQube Server.
+
+## Tecnologías del proyecto
+
+| Área | Tecnologías verificadas en el repositorio |
+| --- | --- |
+| Sitio y ERP | React 18.3.1, Next.js 14.2.35, TypeScript 5.5.3 y Tailwind CSS 3.4.4 |
+| Formularios | React Hook Form 7.54.2 y Zod 3.24.2 |
+| API | Node.js, NestJS 11.1.8 y Express 5.1.0 |
+| Persistencia | PostgreSQL y TypeORM 0.3.27, con migraciones y seed |
+| Autenticación | JWT, cookies HttpOnly, bcrypt y protección CSRF |
+| Pruebas | Node test runner, TypeScript y Supertest |
+| Dependencias | Workspace pnpm 9.4.0: frontend, backend y ERP |
+
+El pipeline usa Node.js 24 y el lockfile raíz. Las pruebas unitarias y la
+compilación no requieren iniciar la API ni preparar una base de datos del
+laboratorio. La integración con PostgreSQL es una comprobación separada.
+
+## Código completo en Azure Repos
+
+El repositorio debe contener las tres carpetas de código, sus configuraciones,
+`pnpm-lock.yaml`, `pnpm-workspace.yaml`, scripts, ejemplos de variables y los
+archivos del análisis. Debe conservarse la rama e historial existentes al
+actualizar el remoto de Azure; no se necesita forzar un push.
+
+Los archivos `.env` reales, `.local`, bases de datos, tokens, dependencias y
+compilados están excluidos por `.gitignore`. Los ejemplos de entorno contienen
+marcadores; las credenciales de ejecución se configuran fuera del código. Las
+cuentas demo de desarrollo están documentadas y deshabilitadas por defecto;
+producción rechaza activar ese modo.
+
+## Datos necesarios del laboratorio
+
+1. Azure Repos ya identificado: organización, proyecto y repositorio
+   `MrLittleCoffee`, rama `main`.
+2. URL, versión y edición de SonarQube; clave exacta del proyecto ya importado.
+3. Nombre del pool y un agente online que pueda alcanzar el servidor SonarQube.
+4. Extensión oficial SonarQube Server 8.x instalada en Azure DevOps y una conexión
+   de servicio existente autorizada para este pipeline.
+
+El token debe introducirse únicamente en la conexión de servicio de Azure.
+No debe pegarse en chats, YAML, archivos de propiedades o comandos versionados.
+Conviene limitar esa conexión al pipeline que va a utilizarla.
+
+Si SonarQube funciona en `localhost`, el agente debe ejecutarse en esa máquina
+o utilizar una dirección del servidor accesible desde su propia red. Un agente
+Microsoft hospedado es otra máquina. No se deben abrir puertos públicamente ni
+desactivar la validación TLS para resolver esa diferencia.
+
+El agente debe tener su propia carpeta de trabajo, separada de la carpeta de
+desarrollo y de `.local`. Java/JRE y el aprovisionamiento del scanner deben ser
+compatibles con la versión real de SonarQube; no se deduce compatibilidad solo
+por tener Java instalado.
+
+## Ejecutar Azure Pipelines
+
+1. Abrir Pipelines, crear o seleccionar el pipeline del repositorio y escoger
+   el archivo `azure-pipelines.yml` de la raíz.
+2. Ejecutarlo en `main` con los valores reales de `agentPoolName`,
+   `sonarServiceConnection` y `sonarProjectKey`. Los nombres por defecto son
+   ejemplos pendientes de comprobar, no recursos detectados en Azure.
+3. Autorizar el uso de la conexión y el pool según los permisos del proyecto.
+4. Revisar instalación, tipos, lint, pruebas, compilación, análisis y publicación.
+5. Abrir el análisis del proyecto importado y comprobar la revisión Git, la
+   fecha y la tarea de procesamiento completada.
+
+El pipeline es manual hasta comprobar la integración. No incluye despliegues.
+El quality gate se espera expresamente; si falla, el job conserva ese fallo.
+Debe distinguirse una evaluación recibida con gate fallido de un fallo técnico
+que impidió subir o procesar el análisis.
+
+## Métricas reales para el informe
+
+Registrar el enlace del run, commit analizado, fecha, versión de SonarQube,
+quality profile/gate y sus umbrales. Del análisis completado, recoger errores
+de fiabilidad, vulnerabilidades, hotspots y su revisión, mantenibilidad,
+deuda técnica/esfuerzo de remediación, duplicación y cobertura cuando exista.
+Los nombres de las categorías dependen de la versión y el modo de SonarQube.
+
+Todavía no hay un informe LCOV validado para estas pruebas. La configuración
+no inventa cobertura ni elimina código para mejorar el porcentaje. Si el
+laboratorio exige cobertura, habrá que generar un informe real sobre las
+fuentes y comprobar sus rutas antes de añadirlo al scanner.
+
+Que una compilación y las pruebas pasen no certifica ausencia de hallazgos
+de seguridad o deuda técnica; esos resultados se obtienen del análisis real.
+
+## Documentación oficial consultada
+
+- [Tareas de SonarQube Server para Azure Pipelines](https://docs.sonarsource.com/sonarqube-server/analyzing-source-code/ci-integration/azure-pipelines/sonarqube-tasks)
+- [Extensión oficial y versiones](https://docs.sonarsource.com/sonarqube-server/analyzing-source-code/scanners/sonarqube-extension-for-azure-devops)
+- [Agentes hospedados de Microsoft](https://learn.microsoft.com/en-us/azure/devops/pipelines/agents/hosted?view=azure-devops)
+- [Alcance del análisis](https://docs.sonarsource.com/sonarqube-server/project-administration/adjusting-analysis/setting-analysis-scope/setting-initial-scope)
+- [Cobertura JavaScript/TypeScript](https://docs.sonarsource.com/sonarqube-server/analyzing-source-code/test-coverage/javascript-typescript-test-coverage)
