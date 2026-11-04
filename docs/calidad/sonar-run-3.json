@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "collectedAt": "2026-11-04T05:51:03.520Z",
+  "status": "complete",
+  "build": {
+    "id": "3",
+    "commit": "cec1e583994cf18e305f2de66fd8baeaf8e827c6"
+  },
+  "serverVersion": "26.10.0",
+  "analysis": {
+    "taskId": "5bb87f59-6e79-4c5e-b8d7-ba20b6831fdf",
+    "analysisId": "8de8cb7a-fece-491c-a359-f675d515ef57",
+    "projectKey": "MrLittleCoffee_MrLittleCoffee_ea09a177-1ff3-4aeb-9f54-fdf905cf693a",
+    "status": "SUCCESS",
+    "date": "2026-11-03T23:49:28-0600",
+    "revision": "cec1e583994cf18e305f2de66fd8baeaf8e827c6"
+  },
+  "verification": {
+    "status": "verified",
+    "latestAnalysisId": "8de8cb7a-fece-491c-a359-f675d515ef57",
+    "commitStatus": "matches_build"
+  },
+  "qualityGate": {
+    "status": "OK",
+    "conditions": [
+      {
+        "metric": "new_violations",
+        "status": "OK",
+        "comparator": "GT",
+        "threshold": "0",
+        "actualValue": "0"
+      }
+    ]
+  },
+  "measures": [
+    {
+      "key": "duplicated_lines_density",
+      "name": "Duplicated Lines (%)",
+      "type": "PERCENT",
+      "value": 0
+    },
+    {
+      "key": "duplicated_lines",
+      "name": "Duplicated Lines",
+      "type": "INT",
+      "value": 0
+    },
+    {
+      "key": "software_quality_security_rating",
+      "name": "Security Rating",
+      "type": "RATING",
+      "value": 1
+    },
+    {
+      "key": "software_quality_security_issues",
+      "name": "Security Issues",
+      "type": "INT",
+      "value": 0
+    },
+    {
+      "key": "software_quality_maintainability_remediation_effort",
+      "name": "Technical Debt",
+      "type": "WORK_DUR",
+      "value": 2
+    },
+    {
+      "key": "sqale_index",
+      "name": "Technical Debt",
+      "type": "WORK_DUR",
+      "value": 2
+    },
+    {
+      "key": "sqale_rating",
+      "name": "Maintainability Rating",
+      "type": "RATING",
+      "value": 1
+    },
+    {
+      "key": "bugs",
+      "name": "Bugs",
+      "type": "INT",
+      "value": 4
+    },
+    {
+      "key": "lines_to_cover",
+      "name": "Lines to Cover",
+      "type": "INT",
+      "value": 1143
+    },
+    {
+      "key": "software_quality_reliability_issues",
+      "name": "Reliability Issues",
+      "type": "INT",
+      "value": 5
+    },
+    {
+      "key": "ncloc",
+      "name": "Lines of Code",
+      "type": "INT",
+      "value": 3451
+    },
+    {
+      "key": "software_quality_reliability_rating",
+      "name": "Reliability Rating",
+      "type": "RATING",
+      "value": 3
+    },
+    {
+      "key": "line_coverage",
+      "name": "Line Coverage",
+      "type": "PERCENT",
+      "value": 0
+    },
+    {
+      "key": "coverage",
+      "name": "Coverage",
+      "type": "PERCENT",
+      "value": 0
+    },
+    {
+      "key": "reliability_rating",
+      "name": "Reliability Rating",
+      "type": "RATING",
+      "value": 3
+    },
+    {
+      "key": "code_smells",
+      "name": "Code Smells",
+      "type": "INT",
+      "value": 1
+    },
+    {
+      "key": "security_rating",
+      "name": "Security Rating",
+      "type": "RATING",
+      "value": 1
+    },
+    {
+      "key": "sqale_debt_ratio",
+      "name": "Technical Debt Ratio",
+      "type": "PERCENT",
+      "value": 0
+    },
+    {
+      "key": "software_quality_maintainability_debt_ratio",
+      "name": "Technical Debt Ratio",
+      "type": "PERCENT",
+      "value": 0
+    },
+    {
+      "key": "security_hotspots",
+      "name": "Security Hotspots",
+      "type": "INT",
+      "value": 0
+    },
+    {
+      "key": "security_review_rating",
+      "name": "Security Review Rating",
+      "type": "RATING",
+      "value": 1
+    },
+    {
+      "key": "alert_status",
+      "name": "Quality Gate Status",
+      "type": "LEVEL",
+      "value": "OK"
+    },
+    {
+      "key": "uncovered_lines",
+      "name": "Uncovered Lines",
+      "type": "INT",
+      "value": 1143
+    },
+    {
+      "key": "duplicated_blocks",
+      "name": "Duplicated Blocks",
+      "type": "INT",
+      "value": 0
+    },
+    {
+      "key": "software_quality_maintainability_issues",
+      "name": "Maintainability Issues",
+      "type": "INT",
+      "value": 1
+    },
+    {
+      "key": "files",
+      "name": "Files",
+      "type": "INT",
+      "value": 102
+    },
+    {
+      "key": "vulnerabilities",
+      "name": "Vulnerabilities",
+      "type": "INT",
+      "value": 0
+    },
+    {
+      "key": "software_quality_maintainability_rating",
+      "name": "Maintainability Rating",
+      "type": "RATING",
+      "value": 1
+    }
+  ],
+  "diagnostics": [],
+  "notes": [
+    "Las medidas ausentes no equivalen a cero. Standard Experience y MQR son familias distintas.",
+    "La deuda técnica se expresa en minutos; la cobertura refleja únicamente lo informado por SonarQube."
+  ],
+  "unsupportedMetrics": [],
+  "notReportedMetrics": [
+    "security_hotspots_reviewed",
+    "branch_coverage",
+    "conditions_to_cover",
+    "uncovered_conditions"
+  ]
+}
