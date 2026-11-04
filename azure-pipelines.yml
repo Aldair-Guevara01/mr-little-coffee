@@ -15,7 +15,7 @@ parameters:
   - name: sonarProjectKey
     displayName: Exact key of the imported SonarQube project
     type: string
-    default: SET_EXISTING_PROJECT_KEY
+    default: MrLittleCoffee_MrLittleCoffee_ea09a177-1ff3-4aeb-9f54-fdf905cf693a
 
 pool:
   name: ${{ parameters.agentPoolName }}

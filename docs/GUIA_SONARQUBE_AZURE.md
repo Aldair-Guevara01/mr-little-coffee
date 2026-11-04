@@ -3,10 +3,11 @@
 ## Estado de esta preparación
 
 Los archivos `azure-pipelines.yml` y `sonar-project.properties` están preparados
-para SonarQube Server con la extensión oficial de Azure DevOps 8.x. Todavía falta
-verificar la URL y versión de la instalación del laboratorio, su proyecto
-importado, la conexión y el pool reales. No se ha ejecutado un análisis desde
-esta preparación; no hay métricas nuevas que reportar.
+para SonarQube Server con la extensión oficial de Azure DevOps 8.x. La captura
+del laboratorio confirma la clave del proyecto y el servidor en la computadora
+del compañero. Todavía falta verificar la versión, la conexión y el pool reales.
+No se ha ejecutado un análisis desde esta preparación; no hay métricas nuevas
+que reportar.
 
 Repositorio de destino confirmado:
 [MrLittleCoffee en Azure Repos](https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_git/MrLittleCoffee), rama `main`.
@@ -47,7 +48,11 @@ producción rechaza activar ese modo.
 
 1. Azure Repos ya identificado: organización, proyecto y repositorio
    `MrLittleCoffee`, rama `main`.
-2. URL, versión y edición de SonarQube; clave exacta del proyecto ya importado.
+2. SonarQube está en `http://localhost:9000` de la computadora del compañero.
+   La clave confirmada es
+   `MrLittleCoffee_MrLittleCoffee_ea09a177-1ff3-4aeb-9f54-fdf905cf693a`.
+   Falta verificar versión y edición. Ese localhost solo sirve desde un agente
+   que se ejecute en la misma computadora.
 3. Nombre del pool y un agente online que pueda alcanzar el servidor SonarQube.
 4. Extensión oficial SonarQube Server 8.x instalada en Azure DevOps y una conexión
    de servicio existente autorizada para este pipeline.
