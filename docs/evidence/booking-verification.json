@@ -1,0 +1,148 @@
+{
+  "verifiedAt": "2026-12-11T05:13:37.603Z",
+  "scope": "Disponibilidad de reservas administrada desde ERP; pruebas aisladas.",
+  "checks": [
+    {
+      "name": "Pruebas unitarias de ERP, frontend y API",
+      "status": "passed"
+    },
+    {
+      "name": "Integración HTTP y PostgreSQL sin omisiones",
+      "status": "passed"
+    },
+    {
+      "name": "Ocho recorridos de escritorio y móvil sin fallos",
+      "status": "passed"
+    },
+    {
+      "name": "Migración y configuración persistida en coffee_app",
+      "status": "passed"
+    },
+    {
+      "name": "Backend local y PostgreSQL activos",
+      "status": "passed"
+    },
+    {
+      "name": "Calendario operativo con fechas y reglas del negocio",
+      "status": "passed"
+    },
+    {
+      "name": "API rechaza el año incompleto de la captura",
+      "status": "passed"
+    },
+    {
+      "name": "Contratos OpenAPI actualizados, incluida protección CSRF",
+      "status": "passed"
+    },
+    {
+      "name": "Esquema y archivos de prueba retirados",
+      "status": "passed"
+    },
+    {
+      "name": "Copia previa conservada; usuarios, productos y reservas preservados al migrar",
+      "status": "passed"
+    },
+    {
+      "name": "Cambios sin errores de espacios",
+      "status": "passed"
+    }
+  ],
+  "tests": {
+    "unit": {
+      "erp": 4,
+      "frontend": 48,
+      "backend": 10,
+      "total": 62
+    },
+    "integration": {
+      "passed": 31,
+      "includesContainerTests": 2
+    },
+    "browser": {
+      "report": "docs/evidence/e2e-booking-results.json",
+      "passed": 8,
+      "failed": 0,
+      "scenarios": [
+        {
+          "title": "reservas: horarios ERP persistidos, calendario seguro, cupo y reservas protegidas",
+          "project": "desktop",
+          "status": "passed"
+        },
+        {
+          "title": "reservas: horarios ERP persistidos, calendario seguro, cupo y reservas protegidas",
+          "project": "mobile",
+          "status": "passed"
+        },
+        {
+          "title": "ERP: catálogo, inventario, agenda, reportes, configuración y accesibilidad",
+          "project": "desktop",
+          "status": "passed"
+        },
+        {
+          "title": "ERP: catálogo, inventario, agenda, reportes, configuración y accesibilidad",
+          "project": "mobile",
+          "status": "passed"
+        },
+        {
+          "title": "ecommerce: registro, reserva, cancelación, perfil y contacto persistido",
+          "project": "desktop",
+          "status": "passed"
+        },
+        {
+          "title": "ecommerce: registro, reserva, cancelación, perfil y contacto persistido",
+          "project": "mobile",
+          "status": "passed"
+        },
+        {
+          "title": "ERP publica productos y eventos, retira visibilidad y atiende contactos reales",
+          "project": "desktop",
+          "status": "passed"
+        },
+        {
+          "title": "ERP publica productos y eventos, retira visibilidad y atiende contactos reales",
+          "project": "mobile",
+          "status": "passed"
+        }
+      ]
+    }
+  },
+  "builds": [
+    "API TypeScript",
+    "Sitio Next.js optimizado; 22 páginas"
+  ],
+  "types": [
+    "ERP",
+    "frontend",
+    "backend"
+  ],
+  "lint": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "operationalDatabase": {
+    "name": "coffee_app",
+    "migrations": 5,
+    "tables": 14,
+    "booking_settings": 1,
+    "users": 3,
+    "products": 1,
+    "reservations": 0
+  },
+  "booking": {
+    "revision": 0,
+    "timezone": "America/El_Salvador",
+    "minDate": "2026-12-10",
+    "maxDate": "2027-01-09"
+  },
+  "migration": "docs/evidence/booking-migration.json",
+  "screenshots": [
+    "reservas-calendario-disponible-desktop.png",
+    "reservas-calendario-disponible-mobile.png",
+    "reservas-fecha-confirmada-desktop.png",
+    "reservas-fecha-confirmada-mobile.png",
+    "erp-horarios-reservas-desktop.png",
+    "erp-horarios-reservas-mobile.png"
+  ],
+  "accessibility": "Axe sin infracciones serias o críticas en el calendario y el resumen de configuración del ERP, en escritorio y móvil.",
+  "environmentNote": "Los ocho casos terminaron correctamente y el teardown retiró el esquema y las fotos. Windows mantuvo los dos servidores temporales abiertos; se verificaron sus comandos y se cerraron con taskkill. El informe final confirmó 8 passed, 0 errores. Los servidores operativos se conservaron."
+}

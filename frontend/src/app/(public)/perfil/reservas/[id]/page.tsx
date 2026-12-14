@@ -1,2 +1,5 @@
 import { ReservationDetail } from "@/components/customer/Reservations";
-export default function DetalleReserva({ params }: { params: { id: string } }) { return <ReservationDetail id={params.id} />; }
+export default async function DetalleReserva({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return <ReservationDetail id={id} />;
+}

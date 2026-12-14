@@ -1,0 +1,73 @@
+{
+  "verifiedAt": "2026-12-10T23:53:28.705Z",
+  "environment": "Local Windows, PostgreSQL 18, Node.js 24.18.0",
+  "build": {
+    "api": "passed",
+    "erpTypes": "passed",
+    "frontend": "passed",
+    "frontendTypes": "passed",
+    "lint": "passed",
+    "diffCheck": "passed"
+  },
+  "tests": {
+    "unit": {
+      "passed": 55,
+      "failed": 0,
+      "erp": 4,
+      "frontend": 43,
+      "backend": 8
+    },
+    "integration": {
+      "passed": 29,
+      "failed": 0,
+      "skipped": 0
+    },
+    "browser": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "projects": [
+        "desktop",
+        "mobile"
+      ],
+      "isolatedSchemaRemoved": true
+    }
+  },
+  "productionDependenciesAudit": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0
+    },
+    "dependencies": 322,
+    "devDependencies": 0,
+    "optionalDependencies": 0,
+    "totalDependencies": 322
+  },
+  "operationalHttpChecks": {
+    "passed": 34,
+    "failed": 0
+  },
+  "databaseEvidence": "operational-database.json",
+  "publicDesign": {
+    "baselineCheck": "passed with documented integration exceptions",
+    "visualReview": [
+      "ecommerce-inicio-mobile.png",
+      "erp-configuracion-desktop.png",
+      "erp-inventario-mobile.png",
+      "erp-editor-producto-desktop.png"
+    ]
+  },
+  "accessibility": {
+    "scope": "ERP configuration and navigation, desktop/mobile",
+    "seriousOrCriticalAxeViolations": 0
+  },
+  "remainingOwnerInputs": [
+    "Product prices",
+    "Initial physical product stock"
+  ],
+  "launch": "Sprint 6 deferred; local site is running",
+  "privateFilesExcludedFromGit": true
+}

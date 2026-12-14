@@ -1,11 +1,9 @@
 ﻿import { DataSource } from 'typeorm';
-import { hash } from 'bcryptjs';
-import { Category, CoffeeEvent, Product, User } from './entities';
+import { Category, Product } from './entities';
 import { createDataSource } from './data-source';
-import { DEMO_ACCOUNTS, loadDemoAccountsEnabled } from '../demo';
 
-// Copied from the preexisting catalog; image keys refer to its CSS/symbol art.
-// No verified prices were present, so priceCents remains null.
+// Fixtures for isolated test databases only. Operational initialization creates
+// categories, and the owner adds real products and photos through the ERP.
 const catalog = [
   ['latte-signature', 'Latte Signature', 'cafe-de-especialidad', 'Suave espresso, leche sedosa y nuestro toque de cacao.', 'latte', 'Especialidad', true, true],
   ['croissant-de-mantequilla', 'Croissant de mantequilla', 'panaderia', 'Hojaldrado artesanal, crujiente y delicadamente dorado.', 'croissant', 'Nuevo', true, true],
@@ -23,31 +21,14 @@ const catalog = [
 const categories = [
   ['cafe-de-especialidad', 'Café de especialidad'], ['cafe-clasico', 'Café clásico'], ['panaderia', 'Panadería'], ['bebidas-frias', 'Bebidas frías'], ['postres', 'Postres'], ['pasteleria', 'Pastelería'],
 ] as const;
-// Original page supplied day/month/time without year. 2026 is DEMO DATA, not a verified agenda.
-// Exhibition was already marked as draft in the preexisting admin mock.
-const events = [
-  ['jazz-2026', 'Noche de jazz', 'Cuarteto en vivo y una carta especial de bebidas de autor.', '2026-08-08T19:30:00-06:00', true],
-  ['cata-2026', 'Cata de café', 'Tres orígenes, tres historias y una degustación guiada.', '2026-08-15T17:00:00-06:00', true],
-  ['barismo-2026', 'Taller de barismo', 'Una introducción práctica al espresso perfecto.', '2026-08-22T10:00:00-06:00', true],
-  ['arte-2026', 'Exposición de arte', 'Talento local en una velada de inauguración íntima.', '2026-08-29T18:00:00-06:00', false],
-  ['acustica-2026', 'Sesión acústica', 'Canciones cercanas para terminar la semana con calma.', '2026-09-05T19:00:00-06:00', true],
-] as const;
-export async function seedDatabase(db: DataSource) {
-  const demoEnabled = loadDemoAccountsEnabled();
+export async function seedDatabase(db: DataSource, includeSampleProducts=false) {
+  if(includeSampleProducts && !/test/i.test(new URL((db.options as {url:string}).url).pathname))throw new Error('Los productos de ejemplo solo se admiten en una base de pruebas.');
   await db.transaction(async manager => {
     for (const [slug, name] of categories) await manager.createQueryBuilder().insert().into(Category).values({ slug, name }).orIgnore().execute();
+    if(!includeSampleProducts)return;
     const categoryMap = new Map((await manager.getRepository(Category).find()).map(category => [category.slug, category.id]));
     for (const [index, [slug, name, category, description, image, label, active, featured]] of catalog.entries()) {
       await manager.createQueryBuilder().insert().into(Product).values({ slug, name, categoryId: categoryMap.get(category)!, description, image, label, active, featured, priceCents: null, displayOrder: index + 1 }).orIgnore().execute();
-    }
-    for (const [seedKey, title, description, date, published] of events) await manager.createQueryBuilder().insert().into(CoffeeEvent).values({ seedKey, title, description, startsAt: new Date(date), published, image: null }).orIgnore().execute();
-    if (demoEnabled) {
-      for (const account of Object.values(DEMO_ACCOUNTS)) {
-        if (await manager.getRepository(User).existsBy({ email: account.email })) continue;
-        // The short password is an explicit classroom-only exception to public registration.
-        const passwordHash = await hash('1234', 12);
-        await manager.createQueryBuilder().insert().into(User).values({ ...account, passwordHash, phone: null }).orIgnore().execute();
-      }
     }
   });
 }
@@ -55,7 +36,7 @@ async function main() {
   if (!process.env.DATABASE_URL) throw new Error('Define DATABASE_URL en backend/.env.');
   const db = createDataSource(process.env.DATABASE_URL);
   await db.initialize();
-  try { await seedDatabase(db); console.log('Seed aplicado: solo filas faltantes; no se borran ni sobrescriben datos.'); }
+  try { await seedDatabase(db); console.log('Categorías iniciales preparadas; no se insertan productos de ejemplo.'); }
   finally { await db.destroy(); }
 }
 if (require.main === module) main().catch(error => { console.error(error instanceof Error ? error.message : 'Falló el seed.'); process.exitCode = 1; });

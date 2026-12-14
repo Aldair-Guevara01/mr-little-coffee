@@ -39,6 +39,9 @@ export class ContactMessage {
   @Column({ type: 'varchar', length: 150, nullable: true }) subject!: string | null;
   @Column({ type: 'text' }) message!: string;
   @CreateDateColumn({ type: 'timestamptz', name: 'created_at' }) createdAt!: Date;
+  @Column({ type: 'varchar', length: 20, default: 'new' }) status!: 'new' | 'in_progress' | 'resolved';
+  @Column({ type: 'varchar', length: 2000, name: 'internal_note', default: '' }) internalNote!: string;
+  @Column({ type: 'timestamptz', name: 'updated_at', default: () => 'now()' }) updatedAt!: Date;
 }
 @Entity('users')
 export class User {
@@ -48,6 +51,7 @@ export class User {
   @Column({ type: 'varchar', length: 100, name: 'password_hash', select: false }) passwordHash!: string;
   @Column({ type: 'varchar', length: 25, nullable: true }) phone!: string | null;
   @Column({ type: 'varchar', length: 20, default: 'customer' }) role!: 'customer' | 'admin';
+  @Column({ type: 'timestamptz', name: 'disabled_at', nullable: true }) disabledAt!: Date | null;
   @CreateDateColumn({ type: 'timestamptz', name: 'created_at' }) createdAt!: Date;
 }
 @Entity('sessions')
@@ -78,4 +82,36 @@ export class Reservation {
   @CreateDateColumn({ type: 'timestamptz', name: 'created_at' }) createdAt!: Date;
   @Column({ type: 'timestamptz', name: 'cancelled_at', nullable: true }) cancelledAt!: Date | null;
 }
-export const entities = [Category, Product, CoffeeEvent, ContactMessage, User, Session, ReservationSlot, Reservation];
+@Entity('admin_activity')
+export class AdminActivity {
+  @PrimaryGeneratedColumn('uuid') id!: string;
+  @Column({ type: 'uuid', name: 'actor_id' }) actorId!: string;
+  @ManyToOne(() => User) @JoinColumn({ name: 'actor_id' }) actor!: User;
+  @Column({ type: 'varchar', length: 40 }) action!: string;
+  @Column({ type: 'varchar', length: 40, name: 'entity_type' }) entityType!: string;
+  @Column({ type: 'uuid', name: 'entity_id' }) entityId!: string;
+  @Column({ type: 'jsonb', default: {} }) details!: Record<string, unknown>;
+  @CreateDateColumn({ type: 'timestamptz', name: 'created_at' }) createdAt!: Date;
+}
+@Entity('inventory_balances')
+export class InventoryBalance {
+  @PrimaryColumn({ type: 'uuid', name: 'product_id' }) productId!: string;
+  @ManyToOne(() => Product) @JoinColumn({ name: 'product_id' }) product!: Product;
+  @Column({ type: 'integer', name: 'stock_on_hand', default: 0 }) stockOnHand!: number;
+  @Column({ type: 'integer', name: 'reorder_level', default: 0 }) reorderLevel!: number;
+  @Column({ type: 'timestamptz', name: 'updated_at', default: () => 'now()' }) updatedAt!: Date;
+}
+@Entity('inventory_movements')
+export class InventoryMovement {
+  @PrimaryGeneratedColumn('uuid') id!: string;
+  @Column({ type: 'uuid', name: 'product_id' }) productId!: string;
+  @ManyToOne(() => Product) @JoinColumn({ name: 'product_id' }) product!: Product;
+  @Column({ type: 'uuid', name: 'actor_id' }) actorId!: string;
+  @ManyToOne(() => User) @JoinColumn({ name: 'actor_id' }) actor!: User;
+  @Column({ type: 'integer' }) quantity!: number;
+  @Column({ type: 'integer', name: 'balance_after' }) balanceAfter!: number;
+  @Column({ type: 'varchar', length: 500 }) reason!: string;
+  @Column({ type: 'uuid', name: 'idempotency_key' }) idempotencyKey!: string;
+  @CreateDateColumn({ type: 'timestamptz', name: 'created_at' }) createdAt!: Date;
+}
+export const entities = [Category, Product, CoffeeEvent, ContactMessage, User, Session, ReservationSlot, Reservation, AdminActivity, InventoryBalance, InventoryMovement];

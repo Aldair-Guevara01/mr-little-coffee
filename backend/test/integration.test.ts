@@ -7,12 +7,12 @@ import { sign } from 'jsonwebtoken';
 import supertest from 'supertest';
 import { DataSource } from 'typeorm';
 import { INestApplication } from '@nestjs/common';
-import { compare, getRounds } from 'bcryptjs';
+import { hash } from 'bcryptjs';
 import { createApplication } from '../src/app';
 import { createDataSource } from '../src/database/data-source';
 import { seedDatabase } from '../src/database/seed';
 import { Product } from '../src/database/entities';
-import { DEMO_ACCOUNTS } from '../src/demo';
+const retiredEmails = ['admin@demo.mrlittlecoffee.invalid','cliente@demo.mrlittlecoffee.invalid'];
 
 const testUrl = process.env.TEST_DATABASE_URL;
 const origin = 'http://localhost:3000';
@@ -61,7 +61,7 @@ test('PostgreSQL + HTTP integration (isolated disposable schema)', { skip: !test
     const migrationDb = createDataSource(testUrl, schema);
     await migrationDb.initialize();
     await migrationDb.runMigrations({ transaction: 'all' });
-    await seedDatabase(migrationDb);
+    await seedDatabase(migrationDb,true);
     await migrationDb.destroy();
     app = await createApplication(true);
     db = app.get<DataSource>(DataSource);
@@ -70,17 +70,17 @@ test('PostgreSQL + HTTP integration (isolated disposable schema)', { skip: !test
     const bob = await newClient('Bob');
 
     await t.test('seed repeats without duplicates or overwriting edited catalog', async () => {
-      assert.equal((await database.query('SELECT count(*) FROM users WHERE email = ANY($1)', [Object.values(DEMO_ACCOUNTS).map(account => account.email)]))[0].count, '0');
+      assert.equal((await database.query('SELECT count(*) FROM users WHERE email = ANY($1)', [retiredEmails]))[0].count, '0');
       const before: { count: string }[] = await database.query('SELECT count(*) FROM products');
       await database.query("UPDATE products SET name = 'Latte editado por usuario' WHERE slug = 'latte-signature'");
-      await seedDatabase(database); await seedDatabase(database);
+      await seedDatabase(database,true); await seedDatabase(database,true);
       assert.equal((await database.runMigrations()).length, 0);
       assert.deepEqual(await database.query('SELECT count(*) FROM products'), before);
       const edited = await database.getRepository(Product).findOneByOrFail({ slug: 'latte-signature' });
       assert.equal(edited.name, 'Latte editado por usuario');
       await database.query("UPDATE products SET name = 'Latte Signature' WHERE slug = 'latte-signature'");
       assert.equal((await database.query('SELECT count(*) FROM categories'))[0].count, '6');
-      assert.equal((await database.query('SELECT count(*) FROM events'))[0].count, '5');
+      assert.equal((await database.query('SELECT count(*) FROM events'))[0].count, '0');
     });
     await t.test('Todo has 9+2 unique products, exact totals and a finite last page', async () => {
       const first = await alice.agent.get('/api/products?page=1').expect(200);
@@ -111,8 +111,9 @@ test('PostgreSQL + HTTP integration (isolated disposable schema)', { skip: !test
       await database.query('UPDATE products SET active = false');
       try { const empty = await alice.agent.get('/api/products').expect(200); assert.equal(empty.body.total, 0); assert.deepEqual(empty.body.items, []); }
       finally { await database.query("UPDATE products SET active = true WHERE slug <> 'mocha-deluxe'"); }
+      await database.query("INSERT INTO events(title,description,starts_at,published) VALUES ('Evento futuro de prueba','Solo en esquema aislado',now()+interval '1 day',true),('Borrador de prueba','Solo en esquema aislado',now()+interval '2 days',false)");
       const events = await alice.agent.get('/api/events').expect(200);
-      assert.equal(events.body.length, 4);
+      assert.equal(events.body.length, 1);
       assert.ok(!events.body.some((event: { title: string }) => event.title === 'Exposición de arte'));
       assert.deepEqual(events.body.map((event: { startsAt: string }) => event.startsAt), [...events.body.map((event: { startsAt: string }) => event.startsAt)].sort());
     });
@@ -229,6 +230,10 @@ test('PostgreSQL + HTTP integration (isolated disposable schema)', { skip: !test
       const reservations = await supertest(app.getHttpServer()).get('/api/reservations').set('Cookie', authCookie).expect(200);
       assert.ok(reservations.body.some((row: { id: string }) => row.id === reservationId));
       assert.equal((await db.query('SELECT count(*) FROM contact_messages'))[0].count, '1');
+      // Subsequent requests must target the new server, not the closed instance.
+      alice.agent = supertest.agent(app.getHttpServer());
+      alice.csrf = (await alice.agent.get('/api/csrf').expect(200)).body.csrfToken as string;
+      await write(alice, '/auth/login', { email: alice.email, password }).expect(200);
     });
     await t.test('contact abuse is limited after five attempts and CSRF token is stable', async () => {
       await db!.query('DELETE FROM request_limits');
@@ -238,92 +243,44 @@ test('PostgreSQL + HTTP integration (isolated disposable schema)', { skip: !test
       for (let i = 0; i < 5; i++) await guest.post('/api/contact').set('Origin', origin).set('X-CSRF-Token', first.body.csrfToken as string).send({ name: 'Visitor', email: 'visitor@example.com', message: 'Valid persisted message for rate-limit test.' }).expect(201);
       await guest.post('/api/contact').set('Origin', origin).set('X-CSRF-Token', first.body.csrfToken as string).send({ name: 'Visitor', email: 'visitor@example.com', message: 'Must not persist number six.' }).expect(429);
     });
-    await t.test('demo seeds are opt-in, bcrypt12, repeatable and never overwrite existing accounts', async () => {
-      process.env.DEMO_ACCOUNTS_ENABLED = 'true';
-      await seedDatabase(db!);
-      const rows = await db!.query('SELECT email,password_hash,role FROM users WHERE email = ANY($1) ORDER BY email', [Object.values(DEMO_ACCOUNTS).map(account => account.email)]) as { email: string; password_hash: string; role: string }[];
-      assert.equal(rows.length, 2);
-      for (const row of rows) { assert.equal(getRounds(row.password_hash), 12); assert.equal(await compare('1234', row.password_hash), true); }
-      assert.equal(rows.find(row => row.email === DEMO_ACCOUNTS.admin.email)?.role, 'admin');
-      assert.equal(rows.find(row => row.email === DEMO_ACCOUNTS.cliente.email)?.role, 'customer');
-      await db!.query("UPDATE users SET name='Nombre conservado',role='customer' WHERE email=$1", [DEMO_ACCOUNTS.admin.email]);
-      const edited = await db!.query('SELECT * FROM users WHERE email = ANY($1) ORDER BY email', [Object.values(DEMO_ACCOUNTS).map(account => account.email)]);
-      await seedDatabase(db!); await seedDatabase(db!);
-      assert.deepEqual(await db!.query('SELECT * FROM users WHERE email = ANY($1) ORDER BY email', [Object.values(DEMO_ACCOUNTS).map(account => account.email)]), edited);
-      await db!.query("UPDATE users SET name=$1,role='admin' WHERE email=$2", [DEMO_ACCOUNTS.admin.name, DEMO_ACCOUNTS.admin.email]);
-      await assert.rejects(db!.query("UPDATE users SET role='superadmin' WHERE email=$1", [DEMO_ACCOUNTS.admin.email]));
-    });
-    await t.test('admin reads persisted data, customers are denied, and public registration cannot grant privilege', async () => {
-      await app!.close();
-      app = await createApplication(true); db = app.get<DataSource>(DataSource);
-      await db.query('DELETE FROM request_limits');
-      const demoAdmin = supertest.agent(app.getHttpServer());
-      const demoCustomer = supertest.agent(app.getHttpServer());
-      const guest = supertest.agent(app.getHttpServer());
-      const adminCsrf = (await demoAdmin.get('/api/csrf').expect(200)).body.csrfToken as string;
-      const customerCsrf = (await demoCustomer.get('/api/csrf').expect(200)).body.csrfToken as string;
-      const guestCsrf = (await guest.get('/api/csrf').expect(200)).body.csrfToken as string;
-      const loginAdmin = await demoAdmin.post('/api/auth/login').set('Origin', origin).set('X-CSRF-Token', adminCsrf).send({ email: ' ADMIN ', password: '1234' }).expect(200);
-      assert.equal(loginAdmin.body.user.role, 'admin'); assert.equal(loginAdmin.body.user.email, DEMO_ACCOUNTS.admin.email);
-      const loginCustomer = await demoCustomer.post('/api/auth/login').set('Origin', origin).set('X-CSRF-Token', customerCsrf).send({ email: 'CLIENTE', password: '1234' }).expect(200);
-      assert.equal(loginCustomer.body.user.role, 'customer');
-      await demoAdmin.post('/api/auth/login').set('Origin', origin).set('X-CSRF-Token', adminCsrf).send({ email: DEMO_ACCOUNTS.admin.email.toUpperCase(), password: '1234' }).expect(200);
-      await demoCustomer.post('/api/auth/login').set('Origin', origin).set('X-CSRF-Token', customerCsrf).send({ email: 'cliente', password: 'incorrecta' }).expect(401);
-      const paths = ['overview', 'products', 'reservations', 'users', 'events', 'contacts'];
-      for (const path of paths) {
-        await guest.get(`/api/admin/${path}`).expect(401);
-        await demoCustomer.get(`/api/admin/${path}`).expect(403);
-        const response = await demoAdmin.get(`/api/admin/${path}`).expect(200);
-        assert.doesNotMatch(JSON.stringify(response.body), /password|hash|idempotencyKey|revokedAt|expiresAt|jwtSecret|csrfSecret/i);
-        assert.match(response.headers['cache-control'], /no-store/);
+    await t.test('administrative permissions are live, private and not grantable by registration', async () => {
+      await db!.query('DELETE FROM request_limits');
+      const operator = await newClient('Operator');
+      await db!.query("UPDATE users SET role='admin' WHERE id=$1",[operator.userId]);
+      const guest = supertest.agent(app!.getHttpServer());
+      for(const path of ['overview','products','reservations','users','events','contacts','inventory','inventory/movements','settings','activity']) {
+        await guest.get('/api/admin/'+path).expect(401);
+        await alice.agent.get('/api/admin/'+path).expect(403);
+        const result=await operator.agent.get('/api/admin/'+path).expect(200);
+        assert.doesNotMatch(JSON.stringify(result.body),/passwordHash|password_hash|idempotencyKey|revokedAt|expiresAt|jwtSecret|csrfSecret/i);
+        assert.match(result.headers['cache-control'],/no-store/);
       }
-      const overview = (await demoAdmin.get('/api/admin/overview').expect(200)).body;
-      assert.deepEqual(overview.products, { total: 12, active: 11 });
-      assert.deepEqual(overview.events, { total: 5, published: 4 });
-      const actualUsers = Number((await db.query('SELECT count(*) FROM users'))[0].count);
-      assert.equal(overview.users.total, actualUsers); assert.equal(overview.users.admins, 1);
-      const actualReservations = Number((await db.query('SELECT count(*) FROM reservations'))[0].count);
-      assert.equal(overview.reservations.total, actualReservations);
-      assert.equal(overview.reservations.confirmed + overview.reservations.cancelled, actualReservations);
-      assert.ok((await demoAdmin.get('/api/admin/products').expect(200)).body.some((row: { slug: string; active: boolean }) => row.slug === 'mocha-deluxe' && !row.active));
-      assert.ok((await demoAdmin.get('/api/admin/reservations').expect(200)).body.some((row: { id: string; user: { id: string } }) => row.id === reservationId && row.user.id === alice.userId));
-      assert.ok((await demoAdmin.get('/api/admin/events').expect(200)).body.some((row: { published: boolean }) => !row.published));
-      const contacts = (await demoAdmin.get('/api/admin/contacts').expect(200)).body;
-      assert.equal(contacts.length, overview.contacts.total); assert.ok(contacts.some((row: { email: string }) => row.email === 'visit@example.com'));
-      const registration = { name: 'Sin privilegios', email: `public-${randomUUID()}@example.com`, password };
-      for (const invalid of [{ ...registration, role: 'admin' }, { ...registration, email: 'admin' }, { ...registration, password: '1234' }, { ...registration, email: DEMO_ACCOUNTS.admin.email }]) await guest.post('/api/auth/register').set('Origin', origin).set('X-CSRF-Token', guestCsrf).send(invalid).expect(400);
-      const registered = await guest.post('/api/auth/register').set('Origin', origin).set('X-CSRF-Token', guestCsrf).send(registration).expect(201);
-      assert.equal(registered.body.user.role, 'customer');
-      await guest.get('/api/admin/overview').expect(403);
-      // Authorization comes from the current persisted role, not a JWT claim.
-      await db.query("UPDATE users SET role='customer' WHERE email=$1", [DEMO_ACCOUNTS.admin.email]);
-      await demoAdmin.get('/api/admin/overview').expect(403);
-      await db.query("UPDATE users SET role='admin' WHERE email=$1", [DEMO_ACCOUNTS.admin.email]);
-      await demoAdmin.get('/api/admin/overview').expect(200);
-      await demoAdmin.post('/api/auth/logout').set('Origin', origin).set('X-CSRF-Token', adminCsrf).send({}).expect(200);
-      await demoAdmin.get('/api/admin/overview').expect(401);
+      const overview=(await operator.agent.get('/api/admin/overview').expect(200)).body;
+      assert.deepEqual(overview.products,{total:12,active:11});
+      assert.deepEqual(overview.events,{total:2,published:1});
+      await db!.query("UPDATE users SET role='customer' WHERE id=$1",[operator.userId]);
+      await operator.agent.get('/api/admin/overview').expect(403);
+      await db!.query("UPDATE users SET role='admin' WHERE id=$1",[operator.userId]);
+      await operator.agent.get('/api/admin/overview').expect(200);
+      await write(operator,'/auth/logout').expect(200);
+      await operator.agent.get('/api/admin/overview').expect(401);
     });
-    await t.test('disabled demo blocks aliases, reserved emails and existing demo sessions while normal login works', async () => {
-      const active = supertest.agent(app!.getHttpServer());
-      const csrf = (await active.get('/api/csrf').expect(200)).body.csrfToken as string;
-      const login = await active.post('/api/auth/login').set('Origin', origin).set('X-CSRF-Token', csrf).send({ email: 'admin', password: '1234' }).expect(200);
-      const cookies = login.headers['set-cookie'] as unknown as string[];
-      const authCookie = cookies.find(cookie => cookie.startsWith('mlc_session='))!.split(';')[0];
-      await app!.close();
-      process.env.DEMO_ACCOUNTS_ENABLED = 'false';
-      app = await createApplication(true); db = app.get<DataSource>(DataSource);
-      await db.query('DELETE FROM request_limits');
-      const disabled = supertest.agent(app.getHttpServer());
-      const disabledCsrf = (await disabled.get('/api/csrf').expect(200)).body.csrfToken as string;
-      for (const email of ['admin', 'cliente', DEMO_ACCOUNTS.admin.email, DEMO_ACCOUNTS.cliente.email]) await disabled.post('/api/auth/login').set('Origin', origin).set('X-CSRF-Token', disabledCsrf).send({ email, password: '1234' }).expect(401);
-      await disabled.get('/api/auth/me').set('Cookie', authCookie).expect(401);
-      await disabled.get('/api/admin/overview').set('Cookie', authCookie).expect(401);
-      await disabled.post('/api/auth/login').set('Origin', origin).set('X-CSRF-Token', disabledCsrf).send({ email: alice.email, password }).expect(200);
-      await disabled.get('/api/admin/overview').expect(403);
-      const health = await disabled.get('/api/health').expect(200);
-      assert.deepEqual(health.body, { status: 'ok', database: 'ok', demoAccountsEnabled: false });
-      await seedDatabase(db);
-      assert.equal((await db.query('SELECT count(*) FROM users WHERE email = ANY($1)', [Object.values(DEMO_ACCOUNTS).map(account => account.email)]))[0].count, '2');
+    await t.test('retired identities never log in; disabled real accounts lose existing sessions', async () => {
+      await db!.query('DELETE FROM request_limits');
+      const account=await newClient('DisabledAccount');
+      await db!.query('UPDATE users SET disabled_at=now() WHERE id=$1',[account.userId]);
+      await account.agent.get('/api/auth/me').expect(401);
+      await write(account,'/auth/login',{email:account.email,password}).expect(401);
+      for(const email of ['admin','cliente']) await write(account,'/auth/login',{email,password:'1234'}).expect(400);
+      for(const email of retiredEmails){
+        await db!.query("INSERT INTO users(name,email,password_hash,role) VALUES('Retired',$1,$2,'admin')",[email,await hash('1234',12)]);
+        await write(account,'/auth/login',{email,password:'1234'}).expect(401);
+        await write(account,'/auth/register',{name:'Invalid',email,password}).expect(400);
+      }
+      await write(alice,'/auth/login',{email:alice.email,password}).expect(200);
+      assert.deepEqual((await account.agent.get('/api/health').expect(200)).body,{status:'ok',database:'ok'});
+      const before=await db!.query('SELECT count(*) FROM users');await seedDatabase(db!);
+      assert.deepEqual(await db!.query('SELECT count(*) FROM users'),before);
     });
   } finally {
     if (app) await app.close();

@@ -1,0 +1,141 @@
+{
+  "generatedAt": "2026-12-10T23:50:36.873Z",
+  "checks": [
+    {
+      "name": "API y PostgreSQL operativos sin modo de demostración",
+      "status": "passed"
+    },
+    {
+      "name": "Cuenta administrativa autenticada",
+      "status": "passed"
+    },
+    {
+      "name": "Consulta: /admin/overview",
+      "status": "passed"
+    },
+    {
+      "name": "Consulta: /admin/categories",
+      "status": "passed"
+    },
+    {
+      "name": "Consulta: /admin/products",
+      "status": "passed"
+    },
+    {
+      "name": "Consulta: /admin/reservations",
+      "status": "passed"
+    },
+    {
+      "name": "Consulta: /admin/users",
+      "status": "passed"
+    },
+    {
+      "name": "Consulta: /admin/events",
+      "status": "passed"
+    },
+    {
+      "name": "Consulta: /admin/contacts",
+      "status": "passed"
+    },
+    {
+      "name": "Consulta: /admin/settings",
+      "status": "passed"
+    },
+    {
+      "name": "Consulta: /admin/activity",
+      "status": "passed"
+    },
+    {
+      "name": "Consulta: /admin/inventory",
+      "status": "passed"
+    },
+    {
+      "name": "Consulta: /admin/inventory/movements",
+      "status": "passed"
+    },
+    {
+      "name": "Consulta: /admin/reports",
+      "status": "passed"
+    },
+    {
+      "name": "Reglas compartidas por ecommerce y ERP",
+      "status": "passed"
+    },
+    {
+      "name": "Catálogo público consistente",
+      "status": "passed"
+    },
+    {
+      "name": "Inventario vinculado al mismo catálogo y sin saldos negativos",
+      "status": "passed"
+    },
+    {
+      "name": "Ruta: /",
+      "status": "passed"
+    },
+    {
+      "name": "Ruta: /menu",
+      "status": "passed"
+    },
+    {
+      "name": "Ruta: /eventos",
+      "status": "passed"
+    },
+    {
+      "name": "Ruta: /contacto",
+      "status": "passed"
+    },
+    {
+      "name": "Ruta: /reservas",
+      "status": "passed"
+    },
+    {
+      "name": "Ruta: /login",
+      "status": "passed"
+    },
+    {
+      "name": "Ruta: /registro",
+      "status": "passed"
+    },
+    {
+      "name": "Ruta: /admin",
+      "status": "passed"
+    },
+    {
+      "name": "Ruta: /admin/menu",
+      "status": "passed"
+    },
+    {
+      "name": "Ruta: /admin/inventario",
+      "status": "passed"
+    },
+    {
+      "name": "Ruta: /admin/reservas",
+      "status": "passed"
+    },
+    {
+      "name": "Ruta: /admin/clientes",
+      "status": "passed"
+    },
+    {
+      "name": "Ruta: /admin/eventos",
+      "status": "passed"
+    },
+    {
+      "name": "Ruta: /admin/contactos",
+      "status": "passed"
+    },
+    {
+      "name": "Ruta: /admin/reportes",
+      "status": "passed"
+    },
+    {
+      "name": "Ruta: /admin/configuracion",
+      "status": "passed"
+    },
+    {
+      "name": "Alias compartido retirado",
+      "status": "passed"
+    }
+  ]
+}

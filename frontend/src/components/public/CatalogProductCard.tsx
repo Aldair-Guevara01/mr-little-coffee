@@ -1,13 +1,13 @@
-import Image from "next/image";
 import Link from "next/link";
 import { CatalogProduct, catalogIllustrations, catalogPrice } from "@/lib/catalog";
+import { CatalogImage } from "./CatalogImage";
 
 export function CatalogIllustration({ product }: { product: Pick<CatalogProduct, "image" | "name" | "label"> }) {
   const localImage = product.image.startsWith("/") && !product.image.startsWith("//");
   return (
     <div className={`productVisual ${catalogIllustrations[product.image] ? product.image : ""}`}>
       {localImage ? (
-        <Image src={product.image} alt={product.name} fill sizes="(max-width: 760px) 90vw, 33vw" className="object-cover" />
+        <CatalogImage src={product.image} alt={product.name} sizes="(max-width: 760px) 90vw, 33vw" fallback={<span role="img" aria-label={`Ilustración de ${product.name}`}>☕</span>} />
       ) : (
         <span role="img" aria-label={`Ilustración de ${product.name}`}>{catalogIllustrations[product.image] ?? "☕"}</span>
       )}

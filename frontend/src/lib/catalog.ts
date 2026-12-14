@@ -36,7 +36,7 @@ export const catalogIllustrations: Record<string, string> = {
   bread: "◒", chocolate: "◆",
 };
 
-/** Stable links for the immutable, locally rendered Home selections. */
+/** Legacy numeric identifiers remain supported; current Home cards use the persisted slug. */
 export const homeProductSlugs: Record<number, string> = {
   1: "latte-signature",
   2: "croissant-de-mantequilla",

@@ -1,0 +1,13 @@
+{
+  "appliedAt": "2026-12-11T04:57:10.594Z",
+  "database": "coffee_app",
+  "migrations": [
+    "BookingSettings1730000004000"
+  ],
+  "backup": ".local/backups/before-booking-settings-1796965028336.dump",
+  "preservedCounts": {
+    "users": 3,
+    "reservations": 0,
+    "products": 1
+  }
+}

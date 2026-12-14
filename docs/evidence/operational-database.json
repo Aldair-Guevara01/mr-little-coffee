@@ -1,0 +1,24 @@
+{
+  "checkedAt": "2026-12-11T04:03:03.465Z",
+  "database": "coffee_app",
+  "counts": {
+    "migrations": 4,
+    "categories": 6,
+    "products": 0,
+    "priced_products": 0,
+    "users": 2,
+    "events": 0,
+    "reservations": 0,
+    "messages": 0,
+    "inventory_movements": 0,
+    "tables": 13
+  },
+  "privileges": {
+    "rolsuper": false,
+    "rolcreatedb": false,
+    "rolcreaterole": false
+  },
+  "adminEnabled": true,
+  "priorDatabasePreserved": true,
+  "backup": ".local/backups/before-operational-20261209.dump"
+}

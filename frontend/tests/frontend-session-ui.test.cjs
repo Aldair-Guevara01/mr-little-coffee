@@ -11,8 +11,16 @@ const root = path.join(__dirname, "..");
 const customer = { id: "customer-id", name: "Cliente demo", email: "cliente@example.test", phone: null, role: "customer" };
 const admin = { ...customer, id: "admin-id", name: "Administrador", role: "admin" };
 const bookingFile = "src/components/public/ReservationForm.tsx";
-const config = { timezone: "America/El_Salvador", openingHour: 7, closingHour: 21, slotMinutes: 60, capacity: 20, minPeople: 1, maxPeople: 6, minNoticeMinutes: 30, maxAdvanceDays: 30 };
+const config = { timezone: "America/El_Salvador", openingHour: 7, closingHour: 21, slotMinutes: 60, capacity: 20, minPeople: 1, maxPeople: 6, minNoticeMinutes: 30, maxAdvanceDays: 30,
+  revision: 1, serverNow: "2099-01-10T12:00:00.000Z", minDate: "2099-01-10", maxDate: "2099-02-09",
+  weeklySchedule: Array.from({ length: 7 }, (_, index) => ({ weekday: index + 1, periods: [{ start: "07:00", end: "21:00" }] })), dateOverrides: [],
+};
 const availability = { date: "2099-01-12", timezone: config.timezone, slots: [{ startsAt: "2099-01-12T16:00:00.000Z", time: "10:00", available: true, remaining: 20 }] };
+const calendar = { timezone: config.timezone, minDate: config.minDate, maxDate: config.maxDate, revision: config.revision, days: [
+  { date: "2099-01-11", open: false, available: false, availableSlots: 0 },
+  { date: availability.date, open: true, available: true, availableSlots: 1 },
+  { date: "2099-01-13", open: true, available: false, availableSlots: 0 },
+] };
 
 // Render the production components. Only routing, authentication and the settled
 // reservation request state are supplied; assertions inspect rendered controls.
@@ -71,11 +79,30 @@ function header(options) {
   return controls(render("src/components/public/PublicHeader.tsx", "PublicHeader", options), "a");
 }
 
+test("CP-ERP-HOME-01: las tarjetas conservan el diseño al pasar de los datos originales al catálogo persistido", () => {
+  const original = { id: 1, name: "Latte Signature", category: "Café de especialidad", description: "Suave espresso, leche sedosa y nuestro toque de cacao.", image: "latte", label: "Especialidad", available: true, featured: true };
+  const persisted = { ...original, id: "persisted-uuid", slug: "latte-signature", category: { id: "category-uuid", slug: "cafe-de-especialidad", name: original.category }, priceCents: null };
+  assert.equal(render("src/components/public/ProductCard.tsx", "ProductCard", {props:{product:persisted}}), render("src/components/public/ProductCard.tsx", "ProductCard", {props:{product:original}}));
+});
+
+test("CP-ERP-HOME-02: los destacados muestran nombre y enlace actuales del catálogo", () => {
+  const product = { id:"uuid", slug:"enlace-editado", name:"Nombre actualizado desde ERP", category:{id:"category",name:"Categoría actual"}, description:"Descripción actualizada", image:"latte", label:null, featured:true, priceCents:250 };
+  const html = render("src/components/public/HomeFeatured.tsx", "HomeFeatured", {states:{"src/components/public/HomeFeatured.tsx":[{items:[product,{...product,id:"other",name:"No destacado",featured:false}]},"",0]}});
+  assert.match(html,/Nombre actualizado desde ERP/); assert.match(html,/href="\/menu\/enlace-editado"/); assert.doesNotMatch(html,/No destacado|Latte Signature/);
+});
+
+test("CP-ERP-HOME-03: una caída del catálogo muestra reintento sin sustituir productos", () => {
+  const html = render("src/components/public/HomeFeatured.tsx", "HomeFeatured", {states:{"src/components/public/HomeFeatured.tsx":[null,"Servicio no disponible",0]}});
+  assert.match(html,/role="alert"/); assert.match(html,/Reintentar/); assert.doesNotMatch(html,/productCard|Latte Signature/);
+});
+
 function booking(options = {}) {
-  const { confirmed = null, loading = false, ready = true, user = customer, time = "10:00", resultPeople = 2, ...rest } = options;
+  const { confirmed = null, loading = false, calendarLoading = false, calendarError = "", ready = true, user = customer, time = "10:00", resultPeople = 2, ...rest } = options;
   return render(bookingFile, "ReservationForm", {
     pathname: "/reservas", query: "date=2099-01-12&people=2" + (time ? "&time=" + encodeURIComponent(time) : ""), user, ready,
-    states: { [bookingFile]: [config, "", 0, { date: availability.date, people: resultPeople, data: availability }, loading, "", 0, "", confirmed, false] }, ...rest,
+    states: { [bookingFile]: [config, "", 0, { date: availability.date, people: resultPeople, data: availability }, loading ? "" : "2099-01-12|2|1|0|0", "", 0, "", confirmed, false,
+      0, 0, true, { key: calendarLoading ? "" : "2|1|0", people: 2, revision: config.revision, data: calendarError ? null : calendar, error: calendarError },
+    ] }, ...rest,
   });
 }
 
@@ -172,4 +199,46 @@ test("CP-UI-RESERVA-05: una respuesta del grupo anterior no habilita una nueva c
   assert.ok(confirm);
   assert.match(confirm.attributes, /\sdisabled(?:=|\s|$)/);
   assert.equal(buttons.filter((button) => /cupos/.test(button.text)).length, 0);
+});
+
+test("CP-UI-RESERVA-06: el calendario permite elegir días con cupo y bloquea cerrados, completos y fuera de plazo", () => {
+  const html = booking();
+  const buttons = controls(html, "button");
+  const date = buttons.find(button => /\bid="booking-date"/.test(button.attributes));
+  assert.ok(date);
+  assert.match(date.text, /12 de enero de 2099/);
+  assert.match(date.attributes, /aria-expanded="true"/);
+  assert.doesNotMatch(html, /<input\b[^>]*type="date"/);
+  const available = buttons.find(button => /aria-label="Elegir 2099-01-12:/.test(button.attributes));
+  assert.ok(available);
+  assert.doesNotMatch(available.attributes, /\sdisabled(?:=|\s|$)/);
+  for (const date of ["2099-01-09", "2099-01-11", "2099-01-13"]) {
+    const blocked = buttons.find(button => button.attributes.includes(`aria-label="Elegir ${date}:`));
+    assert.ok(blocked, date);
+    assert.match(blocked.attributes, /\sdisabled(?:=|\s|$)/, date);
+  }
+});
+
+test("CP-UI-RESERVA-07: una fecha incompleta del enlace muestra explicación y usa una fecha disponible del calendario", () => {
+  const html = booking({ query: "date=0077-12-10&people=2" });
+  assert.match(html, /La fecha del enlace no está dentro del plazo de reservas/);
+  const date = controls(html, "button").find(button => /\bid="booking-date"/.test(button.attributes));
+  assert.ok(date);
+  assert.match(date.text, /12 de enero de 2099/);
+  assert.doesNotMatch(date.text, /0077/);
+  const confirm = controls(html, "button").find(button => button.text === "Confirmar reserva");
+  assert.match(confirm.attributes, /\sdisabled(?:=|\s|$)/);
+});
+
+test("CP-UI-RESERVA-08: mientras cambia el calendario o si falla su consulta no se confirma con datos anteriores", () => {
+  for (const state of [{ calendarLoading: true }, { calendarError: "Servicio de calendario no disponible" }]) {
+    const html = booking(state);
+    const confirm = controls(html, "button").find(button => button.text === "Confirmar reserva");
+    assert.ok(confirm);
+    assert.match(confirm.attributes, /\sdisabled(?:=|\s|$)/);
+    if (state.calendarError) {
+      assert.match(html, /role="alert"/);
+      assert.match(html, /Reintentar calendario/);
+    }
+  }
 });

@@ -6,7 +6,11 @@ import { useErp, type ErpUser } from "../integration";
 export type AdminProduct = {
   id: string;
   name: string;
-  category: { id: string; name: string };
+  slug: string;
+  description: string;
+  image: string;
+  label: string | null;
+  category: AdminCategory;
   featured: boolean;
   priceCents: number | null;
   active: boolean;
@@ -23,46 +27,63 @@ export type AdminReservation = {
 };
 export type AdminUser = ErpUser & { createdAt: string };
 export type AdminEvent = { id: string; title: string; description: string; startsAt: string; image: string | null; published: boolean };
-export type AdminContact = { id: string; name: string; email: string; subject: string | null; message: string; createdAt: string };
+export type AdminCategory = { id: string; name: string; slug: string };
+export type AdminContact = { id: string; name: string; email: string; subject: string | null; message: string; createdAt: string; status: 'new' | 'in_progress' | 'resolved'; internalNote: string; updatedAt: string };
+export type BookingPeriod = { start: string; end: string };
+export type BookingWeekday = { weekday: number; periods: BookingPeriod[] };
+export type BookingDateOverride = { date: string; periods: BookingPeriod[] };
+export type AdminBookingSettings = {
+  timezone: string; openingHour: number; closingHour: number; slotMinutes: number; capacity: number;
+  minPeople: number; maxPeople: number; minNoticeMinutes: number; maxAdvanceDays: number;
+  weeklySchedule: BookingWeekday[]; dateOverrides: BookingDateOverride[]; revision: number;
+  serverNow: string; minDate: string; maxDate: string;
+};
+export type AdminSettings = { booking: AdminBookingSettings; currency: string; productImageKeys: string[] };
+export type AdminActivity = { id: string; actor: { id: string; name: string }; action: string; entityType: string; entityId: string; details: Record<string, unknown>; createdAt: string };
+export type AdminReport = { from: string; to: string; timezone: string; generatedAt: string; reservations: { total: number; confirmed: number; cancelled: number; confirmedPeople: number; created: number }; contacts: { total: number; new: number; inProgress: number; resolved: number }; customers: { registered: number }; events: { total: number; published: number }; catalog: { total: number; active: number }; days: { date: string; confirmed: number; cancelled: number; confirmedPeople: number }[] };
 export type AdminOverview = {
   products: { total: number; active: number };
   reservations: { total: number; confirmed: number; cancelled: number; upcoming: number };
   users: { total: number; customers: number; admins: number };
   events: { total: number; published: number };
-  contacts: { total: number };
+  contacts: { total: number; pending: number };
 };
 
 export function useAdminResource<T>(path: string) {
   const { request, formatError } = useErp();
-  const [data, setData] = useState<T | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [revision, setRevision] = useState(0);
+  const [result, setResult] = useState<{ path: string; revision: number; data: T | null; error: string } | null>(null);
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true); setError(""); setData(null);
     request<T>(path, { signal: controller.signal }).then((value) => {
-      if (!controller.signal.aborted) setData(value);
+      if (!controller.signal.aborted) setResult({ path, revision, data: value, error: "" });
     }).catch((failure: unknown) => {
-      if (!controller.signal.aborted) setError(formatError(failure));
-    }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
+      if (!controller.signal.aborted) setResult({ path, revision, data: null, error: formatError(failure) });
+    });
     return () => controller.abort();
   }, [path, revision, request, formatError]);
-  return { data, loading, error, retry: () => setRevision((current) => current + 1) };
+  const current = result?.path === path && result.revision === revision ? result : null;
+  return { data: current?.data ?? null, loading: current === null, error: current?.error ?? "", retry: () => setRevision((value) => value + 1) };
+}
+
+/** Update time-sensitive actions while the panel remains open. */
+export function useAdminClock() {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 15000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return now;
 }
 
 export function AdminStatus({ loading, error, retry }: { loading: boolean; error: string; retry: () => void }) {
-  if (loading) return <p className="p-6 text-sm" role="status">Cargando datos del servicio…</p>;
-  if (error) return <div className="space-y-4 p-6"><p className="text-sm text-red-800" role="alert">{error}</p><button className="goldButton" onClick={retry}>Reintentar</button></div>;
+  if (loading) return <p className="erpLoading" role="status">Cargando datos…</p>;
+  if (error) return <div className="erpResourceError"><p className="erpError" role="alert">{error}</p><button className="erpButton" onClick={retry}>Reintentar</button></div>;
   return null;
 }
 
 export function AdminEmpty({ children = "Todavía no hay registros." }: { children?: React.ReactNode }) {
-  return <p className="p-6 text-sm text-[#756b63]" role="status">{children}</p>;
-}
-
-export function ReadOnlyNotice() {
-  return <p className="mb-5 rounded border border-[#e3dbd2] bg-white p-3 text-sm text-[#756b63]">Consulta de datos guardados. La edición administrativa se incorporará en una etapa posterior.</p>;
+  return <p className="erpEmpty" role="status">{children}</p>;
 }
 
 export function adminDate(value: string): string {

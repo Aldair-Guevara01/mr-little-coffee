@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { apiRequest, errorMessage } from "@/lib/api";
@@ -9,12 +9,15 @@ import { contactSchema, ContactValues } from "./contact.schema";
 export function ContactForm() {
   const [success, setSuccess] = useState(false);
   const [requestError, setRequestError] = useState<string | null>(null);
+  const pending = useRef(false);
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<ContactValues>({
     resolver: zodResolver(contactSchema),
     defaultValues: { name: "", email: "", message: "" },
   });
 
   async function submit(values: ContactValues) {
+    if (pending.current) return;
+    pending.current = true;
     setSuccess(false);
     setRequestError(null);
     try {
@@ -23,11 +26,11 @@ export function ContactForm() {
       setSuccess(true);
     } catch (error) {
       setRequestError(errorMessage(error));
-    }
+    } finally { pending.current = false; }
   }
 
   const inputClass = "mt-2 block min-h-[44px] w-full rounded border border-[#765a36] bg-[#100d0b] p-3 text-base text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--light-gold)]";
-  return <form className="border border-[var(--border)] bg-[#16120f] p-6 md:p-8" noValidate onSubmit={handleSubmit(submit)} onChange={() => { setSuccess(false); setRequestError(null); }}>
+  return <form className="border border-[var(--border)] bg-[#16120f] p-6 md:p-8" noValidate onSubmit={event => void handleSubmit(submit)(event)} onChange={() => { setSuccess(false); setRequestError(null); }}>
     <h2 className="mb-6 text-3xl">Envíanos un mensaje</h2>
     <fieldset disabled={isSubmitting} className="m-0 space-y-5 border-0 p-0">
       <legend className="sr-only">Datos del mensaje. Todos los campos son obligatorios.</legend>

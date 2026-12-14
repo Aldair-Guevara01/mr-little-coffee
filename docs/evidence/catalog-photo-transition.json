@@ -1,0 +1,70 @@
+{
+  "removedAt": "2026-12-11T03:17:55.722Z",
+  "database": "coffee_app",
+  "removedProducts": [
+    {
+      "id": "65844829-bb44-40d7-ba04-91a5fd6c5e41",
+      "name": "Croissant de mantequilla",
+      "image": "croissant"
+    },
+    {
+      "id": "0b761585-4071-4237-ab58-47d7a82c0b13",
+      "name": "Cold Brew Special",
+      "image": "cold"
+    },
+    {
+      "id": "94ae872f-6892-4a3c-955e-11ee41aec78e",
+      "name": "Cheesecake de frutos rojos",
+      "image": "cake"
+    },
+    {
+      "id": "f5a4bade-4fff-4c27-837c-3dff5be6feab",
+      "name": "Espresso Signature",
+      "image": "espresso"
+    },
+    {
+      "id": "c599e3a3-4bc6-4151-bfcd-898b41f7170e",
+      "name": "Cappuccino Italiano",
+      "image": "cappuccino"
+    },
+    {
+      "id": "3fd228f1-ff8a-4546-be30-93f182f4fc80",
+      "name": "Flat White",
+      "image": "flat"
+    },
+    {
+      "id": "13b7b4e7-7fb2-4d85-86af-fc300ccbc825",
+      "name": "Mocha Deluxe",
+      "image": "mocha"
+    },
+    {
+      "id": "ec6e0bd6-a0ed-453d-b237-cfe741616e16",
+      "name": "Affogato",
+      "image": "affogato"
+    },
+    {
+      "id": "f62854ef-16a5-4c5d-a4b7-446741e55e29",
+      "name": "Croissant de almendras",
+      "image": "almond"
+    },
+    {
+      "id": "66688175-be63-4003-a992-8d6a5b9911dd",
+      "name": "Pan de masa madre",
+      "image": "bread"
+    },
+    {
+      "id": "5b4fe614-98f0-4f38-93c2-46ff9616ab32",
+      "name": "Tarta de chocolate",
+      "image": "chocolate"
+    },
+    {
+      "id": "b07249f5-9cbe-40b9-b08c-1ae0ff1353e6",
+      "name": "Latte Signature",
+      "image": "croissant"
+    }
+  ],
+  "removedCount": 12,
+  "remainingProducts": 0,
+  "backup": ".local/backups/before-photo-catalog-1796959072303.dump",
+  "reason": "Retirada del catálogo de ilustración solicitada por el propietario. Las categorías y cuentas se conservan."
+}

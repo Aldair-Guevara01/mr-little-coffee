@@ -1,3 +1,3 @@
+import Link from "next/link";
 import { ReservationManager } from "../components/ReservationManager";
-import { ReadOnlyNotice } from "../components/data";
-export default function AdminReservas() { return <main className="adminContent"><header className="adminPageTitle"><div><span className="eyebrow">OPERACIONES</span><h1>Gestión de Reservas</h1><p>Reservas de los clientes, con fechas en la zona horaria de El Salvador.</p></div></header><ReadOnlyNotice /><section className="adminCard"><ReservationManager /></section></main>; }
+export default function AdminReservas() { return <main id="admin-content" className="adminContent" tabIndex={-1}><header className="adminPageTitle"><div><span className="eyebrow">OPERACIONES</span><h1>Gestión de reservas</h1><p>Consulta las reservas del sitio y cancela las que aún no han iniciado. La cancelación libera el cupo y conserva el historial.</p></div><Link className="erpButton" href="/admin/configuracion#horarios">Configurar disponibilidad</Link></header><section className="adminCard"><ReservationManager /></section></main>; }

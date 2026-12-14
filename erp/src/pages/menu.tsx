@@ -1,3 +1,2 @@
 import { AdminMenuTable } from "../components/AdminMenuTable";
-import { ReadOnlyNotice } from "../components/data";
-export default function AdminMenu() { return <main className="adminContent"><header className="adminPageTitle"><div><span className="eyebrow">CATÁLOGO</span><h1>Gestión de Menú</h1><p>Productos y categorías guardados en el catálogo.</p></div></header><ReadOnlyNotice /><section className="adminCard"><AdminMenuTable /></section></main>; }
+export default function AdminMenu() { return <main id="admin-content" className="adminContent" tabIndex={-1}><header className="adminPageTitle"><div><span className="eyebrow">CATÁLOGO</span><h1>Gestión de menú</h1><p>Administra los productos, categorías y precios del menú público. Desactiva un producto para retirarlo del sitio.</p></div></header><section className="adminCard"><AdminMenuTable /></section></main>; }

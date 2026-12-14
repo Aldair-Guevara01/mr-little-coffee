@@ -14,15 +14,16 @@ export function MenuCatalog() {
   const searchParams = useSearchParams();
   const query = readCatalogQuery(searchParams);
   const { category, sort, page, error: parameterError } = query;
-  const key = `${category}:${sort}:${page}`;
+
   const [categories, setCategories] = useState<CatalogCategory[]>([]);
   const [categoryError, setCategoryError] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [retry, setRetry] = useState(0);
+  const key = `${category}:${sort}:${page}:${retry}`;
+  const retryLoad = () => { setCategoryError(null); setRetry(value => value + 1); };
 
   useEffect(() => {
     const controller = new AbortController();
-    setCategoryError(null);
     apiRequest<CatalogCategory[]>("/categories", { signal: controller.signal })
       .then((data) => { if (!controller.signal.aborted) setCategories(data); })
       .catch((error: unknown) => { if (!controller.signal.aborted) setCategoryError(errorMessage(error)); });
@@ -34,7 +35,6 @@ export function MenuCatalog() {
     const controller = new AbortController();
     const params = new URLSearchParams({ sort, page: String(page), pageSize: String(CATALOG_PAGE_SIZE) });
     if (category) params.set("category", category);
-    setResult(null);
     apiRequest<CatalogPage>(`/products?${params}`, { signal: controller.signal })
       .then((data) => {
         if (!controller.signal.aborted) setResult({ key, data, error: null });
@@ -64,7 +64,7 @@ export function MenuCatalog() {
             </button>
           ))}
         </div>
-        {categoryError && <div role="alert" className="mt-4 text-sm text-[#edb1a7]"><p>No se pudieron cargar las categorías. {categoryError}</p><button type="button" className="min-h-[44px] underline" onClick={() => setRetry((value) => value + 1)}>Reintentar</button></div>}
+        {categoryError && <div role="alert" className="mt-4 text-sm text-[#edb1a7]"><p>No se pudieron cargar las categorías. {categoryError}</p><button type="button" className="min-h-[44px] underline" onClick={retryLoad}>Reintentar</button></div>}
       </aside>
 
       <section aria-label="Productos del menú" aria-busy={loading} className="min-w-0">
@@ -77,7 +77,7 @@ export function MenuCatalog() {
           </label>
         </div>
 
-        {error && <div role="alert" className="rounded border border-[#a75045] bg-[#241512] p-6"><h2 className="text-2xl">No pudimos mostrar el menú</h2><p className="text-sm leading-6">{error}</p><div className="flex flex-wrap gap-4"><Link className="goldButton" href="/menu">Restablecer filtros</Link>{!parameterError && <button type="button" className="outlineButton" onClick={() => setRetry((value) => value + 1)}>Reintentar</button>}</div></div>}
+        {error && <div role="alert" className="rounded border border-[#a75045] bg-[#241512] p-6"><h2 className="text-2xl">No pudimos mostrar el menú</h2><p className="text-sm leading-6">{error}</p><div className="flex flex-wrap gap-4"><Link className="goldButton" href="/menu">Restablecer filtros</Link>{!parameterError && <button type="button" className="outlineButton" onClick={retryLoad}>Reintentar</button>}</div></div>}
         {loading && <div className="rounded border border-[var(--border)] p-10 text-center text-[#bdb1a4]" aria-hidden="true">Consultando productos…</div>}
 
         {data && <>

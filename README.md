@@ -1,53 +1,30 @@
 # Mr. Little Coffee
 
-Aplicación de cafetería con catálogo, cuentas, reservas y consultas administrativas. El proyecto usa Next.js, NestJS y PostgreSQL, organizado en un workspace pnpm.
+Ecommerce y ERP conectados a una API NestJS y PostgreSQL. El panel administra el mismo catálogo, eventos, reservas y clientes que utiliza el sitio público.
 
-| Carpeta | Responsabilidad |
-| --- | --- |
-| `frontend/` | Sitio público, perfil del cliente, autenticación, reservas y recursos de `public/`. |
-| `backend/` | API, permisos, reglas de negocio, base de datos, migraciones y seed. |
-| `erp/` | Interfaz del administrador: pantallas, componentes y estilos del paquete `@mr-little-coffee/erp`. |
+## Ejecución local
 
-El ERP se integra en el sitio mediante `/admin`; comparte la sesión y utiliza la misma API. Las rutas de Next en `frontend/src/app/admin` son adaptadores del paquete ERP.
-
-## Abrir en Visual Studio Code
-
-Abre `Cafeteria.code-workspace` para ver las tres áreas como carpetas del proyecto. La configuración oculta dependencias y archivos generados del explorador. Los comandos siguientes se ejecutan desde la raíz `C:\Users\RTX\Desktop\Cafeteria`.
-
-## Iniciar la demostración
-
-Requisitos: Node.js 20 o superior, pnpm 9.4.0 y PostgreSQL instalado.
+Requisitos: Node.js 22.13 o posterior, pnpm 9 y PostgreSQL 18 instalado.
 
 ```powershell
 pnpm install --frozen-lockfile
-pnpm demo
+pnpm site:start
 ```
 
-El lanzador prepara la base local, aplica migraciones y seed e inicia los servicios. Abre [el sitio](http://localhost:3000) o [inicia sesión](http://localhost:3000/login).
+Sitio: http://localhost:3000 · ERP: http://localhost:3000/admin · API: http://localhost:4000/api
 
-| Usuario demo | Contraseña | Acceso |
-| --- | --- | --- |
-| `admin` | `1234` | Panel `/admin` |
-| `cliente` | `1234` | Perfil y reservas |
+`pnpm site:stop` detiene los procesos del proyecto. `pnpm admin:setup` permite establecer una cuenta administrativa mediante una contraseña introducida de forma privada en la terminal.
 
-Estas cuentas están habilitadas por el lanzador local. El panel permite consultar productos, reservas, clientes, eventos y contactos; Inventario, Reportes y Configuración siguen pendientes de integración.
+La carpeta `.local` contiene configuración, credenciales, registros y copias locales; está excluida de Git. El inicio no vuelve a insertar datos de ejemplo ni restablece los cambios del ERP.
 
-Para detener los procesos creados por el lanzador: `pnpm demo:stop`. Las opciones para indicar PostgreSQL o detener también su instancia están en la [guía de ejecución](docs/GUIA_EJECUCION.md).
+## Estructura y comprobaciones
 
-## Comandos de desarrollo
+- `frontend`: ecommerce Next.js y rutas del ERP.
+- `erp`: módulos, componentes y estilos administrativos.
+- `backend`: API, reglas de negocio y migraciones de PostgreSQL.
+- `pnpm typecheck`, `pnpm lint`, `pnpm test`: comprobaciones estáticas y unitarias.
+- `pnpm test:integration`: integración contra una base de pruebas.
+- `pnpm test:e2e`: navegador de escritorio y móvil, en un esquema de pruebas aislado.
+- `pnpm verify:erp`: comprobación de lectura del sitio local y su API.
 
-| Desde la raíz | Acción |
-| --- | --- |
-| `pnpm dev` | Iniciar frontend en el puerto 3000. |
-| `pnpm dev:api` | Iniciar API en el puerto 4000; requiere PostgreSQL configurado. |
-| `pnpm build` | Comprobar ERP y compilar frontend y backend. |
-| `pnpm typecheck` / `pnpm lint` | Revisar los tres paquetes. |
-| `pnpm test` | Ejecutar pruebas frontend y unitarias backend. |
-| `pnpm test:integration` | Probar API contra una base PostgreSQL de pruebas. |
-| `pnpm db:migrate` / `pnpm db:seed` | Aplicar migraciones o cargar los datos iniciales. |
-
-La instalación se hace una sola vez desde la raíz, con `pnpm-workspace.yaml` y el único `pnpm-lock.yaml`. La configuración local corresponde a `frontend/.env.local` y `backend/.env`; sus ejemplos están en cada carpeta. `.local/` conserva la base de demostración y secretos locales: no se elimina ni se publica.
-
-`scripts/` contiene los lanzadores y comprobadores compartidos. `docs/` conserva la [guía completa](docs/GUIA_EJECUCION.md), el [reporte de implementación y verificaciones](docs/REPORTE_SPRINTS_2_3.md) y su evidencia.
-
-Para evaluar calidad en Azure DevOps está preparada la [guía de SonarQube](docs/GUIA_SONARQUBE_AZURE.md), con el YAML y alcance de análisis. La conexión, el agente y la clave del proyecto deben verificarse antes de ejecutar el pipeline.
+Instrucciones: [Guía de ejecución](docs/GUIA_EJECUCION.md). Alcance y decisiones: [Implementación de los sprints 4 y 5](docs/SPRINTS_4_5_IMPLEMENTACION.md). El lanzamiento del sprint 6 queda pendiente de su validación específica.

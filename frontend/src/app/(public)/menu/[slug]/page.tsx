@@ -6,10 +6,11 @@ import { CatalogProduct, catalogPrice } from "@/lib/catalog";
 
 export const dynamic = "force-dynamic";
 
-export default async function ProductDetail({ params }: { params: { slug: string } }) {
+export default async function ProductDetail({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
   let product: CatalogProduct;
   try {
-    product = await apiRequest<CatalogProduct>(`/products/${encodeURIComponent(params.slug)}`, { cache: "no-store" });
+    product = await apiRequest<CatalogProduct>(`/products/${encodeURIComponent(slug)}`, { cache: "no-store" });
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) notFound();
     throw new Error("No fue posible cargar el producto. Inténtalo de nuevo más tarde.");

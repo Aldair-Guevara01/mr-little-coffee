@@ -1,0 +1,180 @@
+{
+  "date": "2026-12-09",
+  "timezone": "America/El_Salvador",
+  "automated": {
+    "executedDuringImplementation": true,
+    "erp": 3,
+    "frontend": 39,
+    "backendUnit": 6,
+    "integration": 27,
+    "failures": 0,
+    "skipped": 0
+  },
+  "checks": [
+    {
+      "name": "API local y PostgreSQL operativos",
+      "status": "passed"
+    },
+    {
+      "name": "Inicio de sesión con la cuenta administrativa local",
+      "status": "passed"
+    },
+    {
+      "name": "Consulta vigente: /admin/overview",
+      "status": "passed"
+    },
+    {
+      "name": "Consulta vigente: /admin/categories",
+      "status": "passed"
+    },
+    {
+      "name": "Consulta vigente: /admin/products",
+      "status": "passed"
+    },
+    {
+      "name": "Consulta vigente: /admin/reservations",
+      "status": "passed"
+    },
+    {
+      "name": "Consulta vigente: /admin/users",
+      "status": "passed"
+    },
+    {
+      "name": "Consulta vigente: /admin/events",
+      "status": "passed"
+    },
+    {
+      "name": "Consulta vigente: /admin/contacts",
+      "status": "passed"
+    },
+    {
+      "name": "Consulta vigente: /admin/settings",
+      "status": "passed"
+    },
+    {
+      "name": "Consulta vigente: /admin/activity",
+      "status": "passed"
+    },
+    {
+      "name": "Consulta vigente: /admin/reports",
+      "status": "passed"
+    },
+    {
+      "name": "Reglas ERP idénticas a reservas públicas",
+      "status": "passed"
+    },
+    {
+      "name": "Catálogo administrativo y público consistentes",
+      "status": "passed"
+    },
+    {
+      "name": "Ruta del sitio: /",
+      "status": "passed"
+    },
+    {
+      "name": "Ruta del sitio: /admin",
+      "status": "passed"
+    },
+    {
+      "name": "Ruta del sitio: /admin/menu",
+      "status": "passed"
+    },
+    {
+      "name": "Ruta del sitio: /admin/reservas",
+      "status": "passed"
+    },
+    {
+      "name": "Ruta del sitio: /admin/clientes",
+      "status": "passed"
+    },
+    {
+      "name": "Ruta del sitio: /admin/eventos",
+      "status": "passed"
+    },
+    {
+      "name": "Ruta del sitio: /admin/contactos",
+      "status": "passed"
+    },
+    {
+      "name": "Ruta del sitio: /admin/reportes",
+      "status": "passed"
+    },
+    {
+      "name": "Ruta del sitio: /admin/configuracion",
+      "status": "passed"
+    },
+    {
+      "name": "Ruta de inventario retirada",
+      "status": "passed"
+    },
+    {
+      "name": "Cambios públicos limitados a la conexión de destacados; estilos, recursos y registro previo conservados",
+      "status": "passed",
+      "details": {
+        "changed": [
+          "frontend/src/app/(public)/page.tsx",
+          "frontend/src/components/public/ProductCard.tsx",
+          "frontend/src/lib/catalog.ts"
+        ]
+      }
+    }
+  ],
+  "validation": {
+    "typecheck": "passed",
+    "lint": "passed; existing Next img warning preserved",
+    "build": "passed",
+    "diffCheck": "passed"
+  },
+  "database": {
+    "host": "127.0.0.1",
+    "port": 55432,
+    "name": "coffee_sprints_dev",
+    "migrations": [
+      "InitialSchema1730000000000",
+      "AdminRole1730000001000",
+      "ErpOperations1730000002000"
+    ],
+    "tables": [
+      "admin_activity",
+      "categories",
+      "contact_messages",
+      "events",
+      "migrations",
+      "products",
+      "request_limits",
+      "reservation_slots",
+      "reservations",
+      "sessions",
+      "users"
+    ],
+    "counts": {
+      "products": 12,
+      "categories": 6,
+      "users": 2,
+      "reservations": 4,
+      "events": 5,
+      "contacts": 1,
+      "activity": 0
+    },
+    "backup": ".local/backups/erp-before-20261209-151403.dump"
+  },
+  "visual": {
+    "desktop": [
+      "administrative login",
+      "catalogue",
+      "product editor",
+      "operational reports"
+    ],
+    "mobile": "interactive review not completed",
+    "home": "identical card HTML verified for original values; public styles/assets unchanged"
+  },
+  "azure": {
+    "apiRead": "HTTP 401",
+    "browserRead": "successful",
+    "reviewedWorkItems": [
+      92,
+      96
+    ],
+    "modifiedWorkItems": false
+  }
+}

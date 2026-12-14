@@ -14,6 +14,19 @@ function load(relative, globals = {}) {
   return module.exports;
 }
 
+test('photo form data keeps its multipart boundary and CSRF protection', async()=>{
+  const calls=[];
+  const {api}=load('src/lib/api.ts',{FormData,fetch:async(url,options)=>{
+    calls.push({url,options});
+    return Response.json(url.endsWith('/csrf')?{csrfToken:'valid-csrf'}:{id:'product-id'});
+  }});
+  const form=new FormData();form.set('product',JSON.stringify({name:'Café'}));form.set('photo',new Blob(['photo'],{type:'image/png'}),'photo.png');
+  await api('/admin/products/with-photo',{method:'POST',body:form});
+  assert.equal(calls.length,2);assert.equal(calls[1].options.body,form);
+  assert.equal(calls[1].options.headers.has('Content-Type'),false);
+  assert.equal(calls[1].options.headers.get('X-CSRF-Token'),'valid-csrf');
+});
+
 test("CP-S3-U01 next acepta únicamente destinos privados o reservas internos", () => {
   const { safeNext, loginHref } = load("src/lib/auth.ts");
   const valid = "/reservas?date=2026-11-12&people=3&time=10%3A00";
@@ -59,12 +72,11 @@ test("CP-S3-U14 cambiar entre login y registro conserva la reserva y el destino 
   assert.equal(authPageHref("/login", "/admin/menu"), "/login?next=%2Fadmin%2Fmenu");
 });
 
-test("CP-S3-U13 login admite alias demo con 1234; el registro mantiene mínimo de ocho caracteres", () => {
+test("login requires a real email and registration rejects short passwords", () => {
   const { loginSchema, registerSchema } = load("src/lib/auth-validation.ts");
-  for (const email of ["admin", "cliente", "  ADMIN  ", "cliente@example.com"]) assert.equal(loginSchema.safeParse({ email, password: "1234" }).success, true);
-  assert.equal(loginSchema.parse({ email: " ADMIN ", password: "1234" }).email, "admin");
-  assert.equal(loginSchema.safeParse({ email: "otro-alias", password: "1234" }).success, false);
-  assert.equal(loginSchema.safeParse({ email: "admin", password: "" }).success, false);
+  for (const email of ["admin", "cliente", "  ADMIN  "]) assert.equal(loginSchema.safeParse({ email, password: "1234" }).success, false);
+  assert.equal(loginSchema.parse({ email: " CLIENTE@example.com ", password: "a-password" }).email, "cliente@example.com");
+  assert.equal(loginSchema.safeParse({ email: "cliente@example.com", password: "" }).success, false);
   assert.equal(registerSchema.safeParse({ name: "Cliente", email: "cliente@example.com", password: "1234", confirm: "1234" }).success, false);
 });
 
@@ -153,4 +165,41 @@ test("CP-S3-U11 petición sin respuesta termina por timeout y permite reintentar
     }),
   });
   await assert.rejects(api("/reservations"), (error) => error.status === 0 && error.message.includes("tardó"));
+});
+
+test("CP-S5-API-01 respuestas exitosas sin JSON no se confunden con una escritura guardada", async () => {
+  const { api } = load("src/lib/api.ts", { fetch: async (url) => url.endsWith("/csrf") ? Response.json({ csrfToken: "signed-token" }) : new Response("<html>Proxy error</html>", { status: 200 }) });
+  await assert.rejects(api("/contact", { method: "POST", body: "{}" }), error => error.status === 502 && error.message.includes("respuesta no válida"));
+});
+
+test("CP-S5-API-02 un token CSRF ausente bloquea la escritura", async () => {
+  let calls = 0;
+  const { api } = load("src/lib/api.ts", { fetch: async () => { calls++; return Response.json({}); } });
+  await assert.rejects(api("/contact", { method: "POST", body: "{}" }), error => error.status === 502);
+  assert.equal(calls, 1);
+});
+
+test("CP-S5-SESSION-01 cambiar contraseña con sesión vencida invalida la cuenta visible", async () => {
+  const events = [];
+  const { api } = load("src/lib/api.ts", { window: { dispatchEvent: event => events.push(event.type) }, fetch: async url => url.endsWith("/csrf") ? Response.json({ csrfToken: "signed-token" }) : Response.json({}, { status: 401 }) });
+  await assert.rejects(api("/auth/change-password", { method: "POST", body: "{}" }), error => error.status === 401);
+  assert.deepEqual(events, ["coffee:session-expired"]);
+});
+
+test("CP-S5-RESERVA-01 una franja deja de poder confirmarse al expirar la anticipación mínima", () => {
+  const { slotCanBeBooked } = load("src/lib/reservations.ts");
+  const now = Date.parse("2030-01-12T15:30:00Z");
+  const slot = { startsAt: "2030-01-12T16:00:00Z", time: "10:00", available: true, remaining: 20 };
+  assert.equal(slotCanBeBooked(slot, 30, now), true);
+  assert.equal(slotCanBeBooked(slot, 30, now + 1), false);
+  assert.equal(slotCanBeBooked({ ...slot, available: false }, 0, now), false);
+  assert.equal(slotCanBeBooked({ ...slot, startsAt: "invalid" }, 0, now), false);
+});
+
+test("CP-S5-RESERVA-02 el calendario rechaza fechas parciales, imposibles y enlaces fuera del plazo", () => {
+  const { validBookingDate, formatBookingDate } = load("src/lib/reservations.ts");
+  const min = "2028-02-01", max = "2028-03-02";
+  for (const value of ["", "0077-12-10", "2028-02-30", "2028-02-3", "2028-01-31", "2028-03-03", "2028-02-01T00:00:00Z"]) assert.equal(validBookingDate(value, min, max), false, value);
+  for (const value of [min, "2028-02-29", max]) assert.equal(validBookingDate(value, min, max), true, value);
+  assert.match(formatBookingDate("2028-02-29"), /29.*febrero.*2028/);
 });

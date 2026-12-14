@@ -1,5 +1,4 @@
-import { products } from "@/data";
-import { ProductCard } from "@/components/public/ProductCard";
+import { HomeFeatured } from "@/components/public/HomeFeatured";
 import Link from "next/link";
 
 export default function Home() {
@@ -31,7 +30,7 @@ export default function Home() {
           <Link href="/menu" style={{color:"var(--light-gold)",fontSize:12}}>Ver menú completo →</Link>
         </div>
         <div className="productGrid featuredGrid">
-          {products.filter((product) => product.featured).slice(0, 4).map((product) => <ProductCard product={product} key={product.id}/>)}
+          <HomeFeatured />
         </div>
       </section>
 
@@ -40,6 +39,8 @@ export default function Home() {
       </section>
 
       <section className="section mascotStory">
+        {/* Preserve the established intrinsic mascot layout on the public home. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/images/brand/mr-little-coffee-mascot.png" alt="Mascota Mr. Little Coffee"/>
         <div>
           <span className="eyebrow">CONOCE A NUESTRO ANFITRIÓN</span>

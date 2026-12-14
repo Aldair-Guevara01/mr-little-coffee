@@ -1,9 +1,8 @@
 import 'dotenv/config';
 import { DateTime, IANAZone } from 'luxon';
-import { loadDemoAccountsEnabled } from './demo';
 
 export interface AppConfig {
-  production: boolean; demoAccountsEnabled: boolean; port: number; databaseUrl: string; jwtSecret: string; csrfSecret: string;
+  production: boolean; port: number; databaseUrl: string; jwtSecret: string; csrfSecret: string;
   origins: string[]; sessionMinutes: number; sameSite: 'lax' | 'strict' | 'none';
   booking: { timezone: string; openingHour: number; closingHour: number; slotMinutes: number; capacity: number; minPeople: number; maxPeople: number; minNoticeMinutes: number; maxAdvanceDays: number };
 }
@@ -40,10 +39,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const sameSite = env.COOKIE_SAME_SITE ?? 'lax';
   if (!['lax', 'strict', 'none'].includes(sameSite)) throw new Error('COOKIE_SAME_SITE inválido.');
   const production = env.NODE_ENV === 'production';
-  const demoAccountsEnabled = loadDemoAccountsEnabled(env);
   if (sameSite === 'none' && !production) throw new Error('SameSite=None requiere HTTPS de producción (Secure).');
   const jwtSecret = secret('JWT_SECRET');
   const csrfSecret = secret('CSRF_SECRET');
   if (jwtSecret === csrfSecret) throw new Error('JWT_SECRET y CSRF_SECRET deben ser diferentes.');
-  return { production, demoAccountsEnabled, port: integer('PORT', 4000, 1, 65535), databaseUrl, jwtSecret, csrfSecret, origins, sessionMinutes: integer('SESSION_TTL_MINUTES', 120, 1, 1440), sameSite: sameSite as AppConfig['sameSite'], booking };
+  return { production, port: integer('PORT', 4000, 1, 65535), databaseUrl, jwtSecret, csrfSecret, origins, sessionMinutes: integer('SESSION_TTL_MINUTES', 120, 1, 1440), sameSite: sameSite as AppConfig['sameSite'], booking };
 }

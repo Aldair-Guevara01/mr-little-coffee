@@ -25,19 +25,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const revision = useRef(0);
   const refresh = useCallback(async () => {
     const current = ++revision.current;
-    setSessionError("");
     try {
       const data = await api<{ user: User }>("/auth/me");
-      if (current === revision.current) setUser(data.user);
+      if (current === revision.current) { setUser(data.user); setSessionError(""); }
     } catch (error) {
       if (current !== revision.current) return;
       setUser(null);
-      if (!(error instanceof ApiError && error.status === 401)) setSessionError(errorMessage(error));
+      setSessionError(error instanceof ApiError && error.status === 401 ? "" : errorMessage(error));
     } finally { if (current === revision.current) setReady(true); }
   }, []);
 
   const invalidate = useCallback(() => { ++revision.current; }, []);
   useEffect(() => {
+    // Session state is synchronized only after the network request resolves.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void refresh();
     const expired = () => { invalidate(); setUser(null); setSessionError(""); setReady(true); };
     window.addEventListener("coffee:session-expired", expired);
@@ -60,10 +61,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (current === revision.current) setUser(data.user);
   };
   const logout = async () => {
-    ++revision.current;
+    const current = ++revision.current;
     try { await api("/auth/logout", { method: "POST" }); }
     catch (error) { if (!(error instanceof ApiError && error.status === 401)) throw error; }
-    setUser(null); setSessionError("");
+    if (current === revision.current) { setUser(null); setSessionError(""); }
   };
 
   return <AuthContext.Provider value={{ user, ready, sessionError, refresh, login, registerAccount, updateProfile, logout }}>{children}</AuthContext.Provider>;
