@@ -1,0 +1,134 @@
+{
+  "checkedAt": "2026-12-16T21:28:18.159Z",
+  "status": "local validation and cloud data migration passed; deployment pending",
+  "application": "Mr. Little Coffee",
+  "purpose": "fictional demonstration",
+  "validation": {
+    "productionBuild": "passed",
+    "typecheck": "passed",
+    "lint": "passed",
+    "unitTests": {
+      "passed": 62,
+      "failed": 0
+    },
+    "integrationTests": {
+      "passed": 32,
+      "failed": 0
+    },
+    "browserTests": {
+      "passed": 8,
+      "failed": 0,
+      "projects": [
+        "desktop",
+        "mobile"
+      ],
+      "mode": "single listener with Secure cookies and PostgreSQL photo storage"
+    },
+    "productionStartupAndRestart": {
+      "passed": true,
+      "checks": [
+        "actual production startup",
+        "single origin API",
+        "demo notice and noindex",
+        "security headers",
+        "Secure HttpOnly SameSite cookies",
+        "admin login",
+        "product photo via frontend",
+        "visitor rate limits behind proxy",
+        "CSRF origin rejection",
+        "logout",
+        "persistence after restart",
+        "registration and role isolation"
+      ]
+    },
+    "backupRestore": {
+      "passed": true,
+      "photoMigration": true,
+      "sessionsExcluded": true
+    }
+  },
+  "security": {
+    "productionDependencies": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0
+    },
+    "allDependencies": {
+      "info": 0,
+      "low": 0,
+      "moderate": 3,
+      "high": 0,
+      "critical": 0
+    },
+    "remainingDevelopmentAdvisories": [
+      {
+        "module": "minimatch",
+        "severity": "moderate",
+        "url": "https://github.com/advisories/GHSA-g3hv-75wg-m249"
+      },
+      {
+        "module": "minimatch",
+        "severity": "moderate",
+        "url": "https://github.com/advisories/GHSA-c859-jr93-m5j4"
+      },
+      {
+        "module": "glob",
+        "severity": "moderate",
+        "url": "https://github.com/advisories/GHSA-c6wh-w8c3-cv3g"
+      }
+    ],
+    "patches": {
+      "semver@6": "6.3.2",
+      "postcss-selector-parser@6": "6.1.5"
+    }
+  },
+  "hosting": {
+    "application": {
+      "provider": "Render",
+      "plan": "Free",
+      "reference": "https://render.com/docs/free"
+    },
+    "database": {
+      "provider": "Neon",
+      "plan": "Free",
+      "reference": "https://neon.com/pricing"
+    },
+    "persistentPhotos": "PostgreSQL bytea",
+    "configuration": "render.yaml",
+    "limitations": [
+      "Free Render services sleep after idle time and can have a delayed first response.",
+      "Free plans have resource quotas and no uptime guarantee."
+    ]
+  },
+  "publication": {
+    "published": false,
+    "url": null,
+    "pending": [
+      "Deploy the reviewed source.",
+      "Verify real HTTPS, cookies, user journeys and restart persistence at the hosted URL."
+    ],
+    "databaseMigration": {
+      "verifiedAt": "2026-12-16T22:05:06.534Z",
+      "projectId": "late-bread-51902921",
+      "backup": "2026-12-16T22-02-00-455Z",
+      "restored": true,
+      "photoMigration": true,
+      "sessionsExcluded": true,
+      "counts": {
+        "categories": 6,
+        "products": 1,
+        "events": 0,
+        "reservations": 0,
+        "reservation_slots": 0,
+        "users": 3,
+        "contact_messages": 0,
+        "admin_activity": 2,
+        "booking_settings": 1,
+        "inventory_balances": 0,
+        "inventory_movements": 0
+      }
+    }
+  }
+}

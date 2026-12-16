@@ -65,7 +65,7 @@ export class AdminController {
     }catch{throw new BadRequestException('Los datos del producto no son válidos.');}
     const name=newPhotoName();
     const dto=await new ValidationPipe({transform:true,whitelist:true,forbidNonWhitelisted:true,forbidUnknownValues:true}).transform({...fields,image:PHOTO_PREFIX+name},{type:'body',metatype:AdminProductDto});
-    const saved=await saveProductPhoto(photo,name);
+    const saved=await saveProductPhoto(photo,name,this.db);
     try{return await this.operations.product(authenticated(request).user.id,dto,id);}
     catch(error){await saved.remove();throw error;}
   }

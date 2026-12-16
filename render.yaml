@@ -1,0 +1,41 @@
+services:
+  - type: web
+    name: mr-little-coffee
+    runtime: node
+    plan: free
+    region: virginia
+    buildCommand: corepack pnpm install --frozen-lockfile --prod=false && corepack pnpm build:production
+    startCommand: node scripts/start-production.cjs
+    healthCheckPath: /api/health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: NEXT_PUBLIC_API_URL
+        value: /api
+      - key: NEXT_PUBLIC_DEMO_MODE
+        value: "1"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      - key: PRODUCT_PHOTO_STORAGE
+        value: database
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      - key: BUSINESS_TIMEZONE
+        value: America/El_Salvador
+      - key: COOKIE_SAME_SITE
+        value: lax
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CSRF_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_NAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false

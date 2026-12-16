@@ -39,7 +39,7 @@ export class AdminOperations {
     });
   }
   async product(actorId: string, dto: AdminProductDto, id?: string) {
-    await requirePublicImage(dto.image);
+    await requirePublicImage(dto.image,this.db);
     return this.transaction(async manager => {
       // Category removal takes this same lock, protecting validation against concurrent deletion.
       if (!await manager.getRepository(Category).findOne({ where: { id: dto.categoryId }, lock: { mode: 'pessimistic_read' } })) throw new NotFoundException('Categoría no encontrada.');
@@ -53,7 +53,7 @@ export class AdminOperations {
     });
   }
   async event(actorId: string, dto: AdminEventDto, id?: string) {
-    await requirePublicImage(dto.image);
+    await requirePublicImage(dto.image,this.db);
     return this.transaction(async manager => {
       const repo = manager.getRepository(CoffeeEvent);
       const row = id ? await repo.findOne({ where: { id }, lock: { mode: 'pessimistic_write' } }) : repo.create({ seedKey: null });

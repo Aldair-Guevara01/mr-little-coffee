@@ -22,3 +22,5 @@
 
 .brandName{display:inline-block;font-family:var(--font-brand-script),cursive;font-size:26px;font-weight:400;line-height:1.35;letter-spacing:0;white-space:nowrap}
 @media(max-width:760px){.brandName{font-size:20px;line-height:1.4}}
+/* The public deployment is a fictional demonstration. */
+.demoNotice { padding: 0.65rem 1rem; text-align: center; font-size: 0.875rem; color: #fff; background: #3d2b22; }

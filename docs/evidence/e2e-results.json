@@ -157,6 +157,71 @@
   },
   "suites": [
     {
+      "title": "reservation-schedule.spec.cjs",
+      "file": "reservation-schedule.spec.cjs",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "reservas: horarios ERP persistidos, calendario seguro, cupo y reservas protegidas",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 210000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 61587,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T20:55:56.002Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 210000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 48793,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T20:58:58.660Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "dcadc3d5b8888ea12d53-1244a5aeeb3f236c6446",
+          "file": "reservation-schedule.spec.cjs",
+          "line": 52,
+          "column": 1
+        }
+      ]
+    },
+    {
       "title": "site.spec.cjs",
       "file": "site.spec.cjs",
       "column": 0,
@@ -178,12 +243,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 77672,
+                  "duration": 39041,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-11T03:51:27.243Z",
+                  "startTime": "2026-12-16T20:57:01.546Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -198,15 +263,15 @@
               "projectName": "mobile",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 73864,
+                  "duration": 37303,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-11T03:55:41.749Z",
+                  "startTime": "2026-12-16T20:59:49.345Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -221,7 +286,7 @@
         },
         {
           "title": "ecommerce: registro, reserva, cancelación, perfil y contacto persistido",
-          "ok": false,
+          "ok": true,
           "tags": [],
           "tests": [
             {
@@ -234,58 +299,18 @@
                 {
                   "workerIndex": 0,
                   "parallelIndex": 0,
-                  "status": "failed",
-                  "duration": 64570,
-                  "error": {
-                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('status').filter({ hasText: 'Contraseña actualizada' })\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('status').filter({ hasText: 'Contraseña actualizada' }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('status').filter({ hasText: 'Contraseña actualizada' })\u001b[22m\n",
-                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('status').filter({ hasText: 'Contraseña actualizada' })\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('status').filter({ hasText: 'Contraseña actualizada' }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('status').filter({ hasText: 'Contraseña actualizada' })\u001b[22m\n\n    at C:\\Users\\RTX\\Desktop\\Cafeteria\\tests\\e2e\\site.spec.cjs:55:85",
-                    "location": {
-                      "file": "C:\\Users\\RTX\\Desktop\\Cafeteria\\tests\\e2e\\site.spec.cjs",
-                      "column": 85,
-                      "line": 55
-                    },
-                    "snippet": " \u001b[90m 53 |\u001b[39m   \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByLabel(\u001b[32m'Nueva contraseña'\u001b[39m\u001b[33m,\u001b[39m{exact\u001b[33m:\u001b[39m\u001b[36mtrue\u001b[39m}))\u001b[33m.\u001b[39mtoHaveAttribute(\u001b[32m'type'\u001b[39m\u001b[33m,\u001b[39m\u001b[32m'password'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 54 |\u001b[39m   \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m{name\u001b[33m:\u001b[39m\u001b[32m'Actualizar contraseña'\u001b[39m\u001b[33m,\u001b[39mexact\u001b[33m:\u001b[39m\u001b[36mtrue\u001b[39m})\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 55 |\u001b[39m   \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'status'\u001b[39m)\u001b[33m.\u001b[39mfilter({hasText\u001b[33m:\u001b[39m\u001b[32m'Contraseña actualizada'\u001b[39m}))\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                                     \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 56 |\u001b[39m   \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgoto(\u001b[32m'/contacto'\u001b[39m)\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByLabel(\u001b[35m/Nombre/\u001b[39m)\u001b[33m.\u001b[39mfill(\u001b[32m'Visitante QA'\u001b[39m)\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByLabel(\u001b[32m'Correo'\u001b[39m\u001b[33m,\u001b[39m{exact\u001b[33m:\u001b[39m\u001b[36mtrue\u001b[39m})\u001b[33m.\u001b[39mfill(\u001b[32m'contact-qa@example.test'\u001b[39m)\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByLabel(\u001b[32m'Mensaje'\u001b[39m)\u001b[33m.\u001b[39mfill(\u001b[32m'Consulta de integración real contra PostgreSQL aislado.'\u001b[39m)\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m{name\u001b[33m:\u001b[39m\u001b[35m/Enviar mensaje/\u001b[39m})\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'status'\u001b[39m)\u001b[33m.\u001b[39mfilter({hasText\u001b[33m:\u001b[39m\u001b[35m/recibimos|recibido|enviado|guardado/i\u001b[39m}))\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\u001b[36mawait\u001b[39m overflow(page)\u001b[33m;\u001b[39mexpect(errors)\u001b[33m.\u001b[39mtoEqual([])\u001b[33m;\u001b[39m\n \u001b[90m 57 |\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 58 |\u001b[39m"
-                  },
-                  "errors": [
-                    {
-                      "location": {
-                        "file": "C:\\Users\\RTX\\Desktop\\Cafeteria\\tests\\e2e\\site.spec.cjs",
-                        "column": 85,
-                        "line": 55
-                      },
-                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('status').filter({ hasText: 'Contraseña actualizada' })\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('status').filter({ hasText: 'Contraseña actualizada' }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('status').filter({ hasText: 'Contraseña actualizada' })\u001b[22m\n\n\n  53 |   await expect(page.getByLabel('Nueva contraseña',{exact:true})).toHaveAttribute('type','password');\n  54 |   await page.getByRole('button',{name:'Actualizar contraseña',exact:true}).click();\n> 55 |   await expect(page.getByRole('status').filter({hasText:'Contraseña actualizada'})).toBeVisible();\n     |                                                                                     ^\n  56 |   await page.goto('/contacto');await page.getByLabel(/Nombre/).fill('Visitante QA');await page.getByLabel('Correo',{exact:true}).fill('contact-qa@example.test');await page.getByLabel('Mensaje').fill('Consulta de integración real contra PostgreSQL aislado.');await page.getByRole('button',{name:/Enviar mensaje/}).click();await expect(page.getByRole('status').filter({hasText:/recibimos|recibido|enviado|guardado/i})).toBeVisible();await overflow(page);expect(errors).toEqual([]);\n  57 | });\n  58 |\n    at C:\\Users\\RTX\\Desktop\\Cafeteria\\tests\\e2e\\site.spec.cjs:55:85"
-                    }
-                  ],
+                  "status": "passed",
+                  "duration": 38019,
+                  "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-11T03:52:47.515Z",
+                  "startTime": "2026-12-16T20:57:40.711Z",
                   "annotations": [],
-                  "attachments": [
-                    {
-                      "name": "screenshot",
-                      "contentType": "image/png",
-                      "path": "C:\\Users\\RTX\\Desktop\\Cafeteria\\test-results\\site-ecommerce-registro-re-450c0-erfil-y-contacto-persistido-desktop\\test-failed-1.png"
-                    },
-                    {
-                      "name": "error-context",
-                      "contentType": "text/markdown",
-                      "path": "C:\\Users\\RTX\\Desktop\\Cafeteria\\test-results\\site-ecommerce-registro-re-450c0-erfil-y-contacto-persistido-desktop\\error-context.md"
-                    },
-                    {
-                      "name": "trace",
-                      "contentType": "application/zip",
-                      "path": "C:\\Users\\RTX\\Desktop\\Cafeteria\\test-results\\site-ecommerce-registro-re-450c0-erfil-y-contacto-persistido-desktop\\trace.zip"
-                    }
-                  ],
-                  "errorLocation": {
-                    "file": "C:\\Users\\RTX\\Desktop\\Cafeteria\\tests\\e2e\\site.spec.cjs",
-                    "column": 85,
-                    "line": 55
-                  }
+                  "attachments": []
                 }
               ],
-              "status": "unexpected"
+              "status": "expected"
             },
             {
               "timeout": 150000,
@@ -295,15 +320,15 @@
               "projectName": "mobile",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 55425,
+                  "duration": 36257,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-11T03:56:58.338Z",
+                  "startTime": "2026-12-16T21:00:26.717Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -329,15 +354,15 @@
               "projectName": "desktop",
               "results": [
                 {
-                  "workerIndex": 1,
+                  "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 83171,
+                  "duration": 30854,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-11T03:54:06.328Z",
+                  "startTime": "2026-12-16T20:58:18.826Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -352,15 +377,15 @@
               "projectName": "mobile",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 80256,
+                  "duration": 29644,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-11T03:57:53.939Z",
+                  "startTime": "2026-12-16T21:01:03.072Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -370,7 +395,7 @@
           ],
           "id": "e14a11516c0a10425841-6f86fe257501d3d9ab30",
           "file": "site.spec.cjs",
-          "line": 59,
+          "line": 61,
           "column": 1
         }
       ]
@@ -378,11 +403,11 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-11T03:50:51.658Z",
-    "duration": 517126.04000000004,
-    "expected": 5,
+    "startTime": "2026-12-16T20:55:10.447Z",
+    "duration": 387261.39499999996,
+    "expected": 8,
     "skipped": 0,
-    "unexpected": 1,
+    "unexpected": 0,
     "flaky": 0
   }
 }

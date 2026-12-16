@@ -4,7 +4,7 @@ import { APP_GUARD, NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
-import { json, Request, Response } from 'express';
+import { json, Request, RequestHandler, Response } from 'express';
 import { DataSource } from 'typeorm';
 import { AppConfig, CONFIG, loadConfig } from './config';
 import { documentResponses } from './openapi';
@@ -73,10 +73,17 @@ class SafeExceptionFilter implements ExceptionFilter {
     response.status(500).json({ statusCode: 500, message: 'No fue posible completar la solicitud. Inténtalo nuevamente.' });
   }
 }
-export async function createApplication(quiet = false) {
+export async function createApplication(quiet = false, frontend?: RequestHandler) {
   // Validate before database connection or HTTP listener initialization.
   const config = loadConfig();
   const app = await NestFactory.create(AppModule, { bodyParser: false, logger: quiet ? false : ['log', 'warn', 'error'] });
+  app.getHttpAdapter().getInstance().set('trust proxy', config.trustProxyHops);
+  // Share one production listener without parsing Next.js request bodies.
+  if (frontend) app.use((request: Request, response: Response, next: () => void) => {
+    const path = request.url.split('?')[0];
+    if (path === '/api' || path.startsWith('/api/')) return next();
+    return frontend(request, response, next);
+  });
   app.setGlobalPrefix('api');
   app.use(helmet());
   // A year of bounded date overrides can exceed the ordinary form body limit.

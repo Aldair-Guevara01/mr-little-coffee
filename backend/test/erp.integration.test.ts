@@ -72,7 +72,7 @@ test('ERP operations against PostgreSQL (isolated schema)', { skip: !testUrl, ti
       assert.deepEqual(rows,[{name:'Previo',status:'new',internal_note:''}]);
       assert.equal(Number((await db.query('SELECT count(*) FROM products'))[0].count),12);
       await db.runMigrations();
-      assert.equal(Number((await db.query('SELECT count(*) FROM migrations'))[0].count),5);
+      assert.equal(Number((await db.query('SELECT count(*) FROM migrations'))[0].count),6);
       assert.ok((await db.query('SELECT disabled_at FROM users WHERE id=$1',[retiredId]))[0].disabled_at);
       assert.ok((await db.query('SELECT revoked_at FROM sessions WHERE user_id=$1',[retiredId]))[0].revoked_at);
       assert.equal((await db.query("SELECT published FROM events WHERE seed_key='jazz-2026'"))[0].published,false);
@@ -111,6 +111,36 @@ test('ERP operations against PostgreSQL (isolated schema)', { skip: !testUrl, ti
       assert.deepEqual(await readdir(join(uploads,'products')),before);
       await admin.post('/api/admin/products/with-photo').set('Origin',origin).set('X-CSRF-Token',adminCsrf).field('product','{broken').attach('photo',photo,'photo.png').expect(400);
       await guest.get('/api/media/products/not-a-real-file.webp').expect(404);
+    });
+    await t.test('database photos survive a new application and roll back a rejected product',async()=>{
+      const previousStorage=process.env.PRODUCT_PHOTO_STORAGE;
+      process.env.PRODUCT_PHOTO_STORAGE='database';
+      let restarted:INestApplication|undefined;
+      let createdId:string|undefined,storedName:string|undefined;
+      try{
+        const photo=await sharp({create:{width:24,height:24,channels:3,background:'#865b32'}}).png().toBuffer();
+        const upload=(body:object)=>admin.post('/api/admin/products/with-photo').set('Origin',origin).set('X-CSRF-Token',adminCsrf).field('product',JSON.stringify(body)).attach('photo',photo,{filename:'photo.png',contentType:'image/png'});
+        const body={...product,name:'Foto persistente',slug:'foto-persistente'};
+        await upload(body).expect(201);
+        const saved=(await guest.get('/api/products/foto-persistente').expect(200)).body;
+        const filename=saved.image.split('/').pop();
+        createdId=saved.id;storedName=filename;
+        assert.equal((await db.query('SELECT count(*) FROM product_photos'))[0].count,'1');
+        await upload({...body,slug:'foto-rechazada',categoryId:randomUUID()}).expect(404);
+        assert.equal((await db.query('SELECT count(*) FROM product_photos'))[0].count,'1');
+        process.env.UPLOAD_ROOT=join(uploads,'new-empty-instance');
+        restarted=await createApplication(true);
+        const binary=await supertest(restarted.getHttpServer()).get('/api/media/products/'+filename).expect(200).expect('Content-Type',/image\/webp/);
+        const rows:{data:Buffer}[]=await db.query('SELECT data FROM product_photos WHERE name=$1',[filename]);
+        assert.deepEqual(binary.body,rows[0].data);
+        assert.equal((await sharp(binary.body).metadata()).width,24);
+      }finally{
+        if(restarted)await restarted.close();
+        if(createdId)await db.query('DELETE FROM products WHERE id=$1',[createdId]);
+        if(storedName)await db.query('DELETE FROM product_photos WHERE name=$1',[storedName]);
+        process.env.UPLOAD_ROOT=uploads;
+        if(previousStorage===undefined)delete process.env.PRODUCT_PHOTO_STORAGE;else process.env.PRODUCT_PHOTO_STORAGE=previousStorage;
+      }
     });
     let productId = '';
     await t.test('catalogue writes appear publicly, preserve null/zero prices and hide inactive products', async () => {

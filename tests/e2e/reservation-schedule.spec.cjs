@@ -2,7 +2,7 @@ const { test, expect, request } = require('@playwright/test');
 const AxeBuilder = require('@axe-core/playwright').default;
 const fs = require('node:fs');
 
-const API = 'http://localhost:4100/api';
+const API = process.env.E2E_SHARED_SERVER === '1' ? 'http://localhost:3100/api' : 'http://localhost:4100/api';
 const origin = 'http://localhost:3100';
 const dayNames = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
 const configurable = ['slotMinutes', 'capacity', 'minPeople', 'maxPeople', 'minNoticeMinutes', 'maxAdvanceDays', 'weeklySchedule', 'dateOverrides'];
@@ -131,8 +131,16 @@ test('reservas: horarios ERP persistidos, calendario seguro, cupo y reservas pro
     await expect(page.locator('#booking-people')).toHaveValue('4');
     await expect(page.locator('input[type="date"]')).toHaveCount(0);
     if (await page.locator('#booking-date').getAttribute('aria-expanded') !== 'true') await page.locator('#booking-date').click();
+    // Wait for the calendar to mount before deciding that a date is in another month.
+    const calendarView=page.locator('#booking-calendar');
+    await expect(calendarView.getByRole('button',{name:/^Elegir /}).first()).toBeVisible();
     const targetButton = page.getByRole('button', { name: new RegExp(`^Elegir ${targetDate}:`) });
-    for (let next = 0; next < 2 && !await targetButton.count(); next++) await page.getByRole('button', { name: 'Mes siguiente', exact: true }).click();
+    for (let next = 0; next < 2 && !await targetButton.count(); next++) {
+      const label=calendarView.locator('[aria-live="polite"]');
+      const previousMonth=await label.textContent();
+      await page.getByRole('button', { name: 'Mes siguiente', exact: true }).click();
+      await expect(label).not.toHaveText(previousMonth);
+    }
     await expect(targetButton).toBeEnabled();
     const closedButton = page.getByRole('button', { name: new RegExp(`^Elegir ${closedDate}:`) });
     if (await closedButton.count()) await expect(closedButton).toBeDisabled();

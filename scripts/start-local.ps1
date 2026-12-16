@@ -11,9 +11,14 @@ function Run-Pnpm([string[]]$Arguments,[string]$Operation) {
   Write-Host "Ejecutando $Operation..."
   $stdout=Join-Path $localRoot ($Operation+'.stdout.log')
   $stderr=Join-Path $localRoot ($Operation+'.stderr.log')
-  $process=Start-Process -FilePath (Get-Command pnpm).Source -ArgumentList $Arguments -WorkingDirectory $projectRoot -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr -Wait -PassThru
+  # Invoke pnpm from the current PowerShell process. Some Windows package-manager
+  # shims cannot be launched through Start-Process even though PowerShell can run them.
+  Push-Location -LiteralPath $projectRoot
+  $previousPreference=$ErrorActionPreference
+  try { $ErrorActionPreference='Continue'; & pnpm @Arguments 1> $stdout 2> $stderr; $exitCode=$LASTEXITCODE }
+  finally { $ErrorActionPreference=$previousPreference; Pop-Location }
   Get-Content -LiteralPath $stdout | Out-Host
-  if($process.ExitCode -ne 0){Get-Content -LiteralPath $stderr | Out-Host;throw "$Operation fallo (codigo $($process.ExitCode))."}
+  if($exitCode -ne 0){Get-Content -LiteralPath $stderr | Out-Host;throw "$Operation fallo (codigo $exitCode)."}
 }
 function Port-Open([int]$Port) { $client = New-Object Net.Sockets.TcpClient; try { return $client.ConnectAsync('127.0.0.1',$Port).Wait(500) -and $client.Connected } catch { return $false } finally { $client.Dispose() } }
 function Wait-Http([string]$Url) { $probeUrl=$Url -replace '^http://localhost:', 'http://127.0.0.1:'; for ($attempt=0; $attempt -lt 60; $attempt++) { try { return Invoke-RestMethod -Uri $probeUrl -TimeoutSec 3 } catch { Start-Sleep -Seconds 1 } }; throw "No respondio $Url. Consulta .local/*.stderr.log." }
