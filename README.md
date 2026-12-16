@@ -27,4 +27,4 @@ La carpeta `.local` contiene configuración, credenciales, registros y copias lo
 - `pnpm test:e2e`: navegador de escritorio y móvil, en un esquema de pruebas aislado.
 - `pnpm verify:erp`: comprobación de lectura del sitio local y su API.
 
-Instrucciones: [Guía de ejecución](docs/GUIA_EJECUCION.md). Alcance y decisiones: [Implementación de los sprints 4 y 5](docs/SPRINTS_4_5_IMPLEMENTACION.md). El lanzamiento del sprint 6 queda pendiente de su validación específica.
+Instrucciones: [Guía de ejecución](docs/GUIA_EJECUCION.md). Alcance y decisiones: [Implementación de los sprints 4 y 5](docs/SPRINTS_4_5_IMPLEMENTACION.md). El sprint 6 está publicado y su verificación HTTPS y persistencia se documentan en [la guía de despliegue](docs/DESPLIEGUE_GRATUITO.md). La [arquitectura y evidencia de los sprints 4 a 6](docs/ARQUITECTURA_Y_EVIDENCIAS_SPRINTS_4_6.md) reúne tecnologías, reglas, pruebas y límites para la demostración.
