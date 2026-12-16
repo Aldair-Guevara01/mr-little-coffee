@@ -81,3 +81,13 @@ El sitio público está en [mr-little-coffee.onrender.com](https://mr-little-cof
 - [9762b2e: evidencia HTTPS y persistencia verificada](https://github.com/Aldair-Guevara01/mr-little-coffee/commit/9762b2e).
 
 Los comentarios de Azure DevOps enlazan archivos en una revisión concreta de GitHub, además de este documento. Así se distingue la evidencia de implementación de los estados administrativos del tablero.
+
+## Registro verificado en Azure DevOps
+
+Se crearon la [épica E-03, ID 100](https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_workitems/edit/100), tres features, nueve historias y dieciocho tareas. Las dieciocho tareas quedaron en **Resuelto**; la épica, las features y las historias usan el estado **Resolved** disponible para esos tipos. Se comprobó la jerarquía, el área, las fechas de cada iteración, los vínculos de evidencia y un comentario técnico por cada uno de los 31 elementos.
+
+- [Sprint 4: F-S4, ID 101](https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_workitems/edit/101).
+- [Sprint 5: F-S5, ID 102](https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_workitems/edit/102).
+- [Sprint 6: F-S6, ID 103](https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_workitems/edit/103).
+
+Los 55 elementos anteriores conservaron sus revisiones. El [registro de verificación](evidence/azure-sprints-4-6.json) contiene identificadores, estados, períodos y enlaces; no contiene credenciales, tokens ni datos de las cuentas del negocio.

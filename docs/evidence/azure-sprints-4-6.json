@@ -1,0 +1,265 @@
+{
+  "verified": true,
+  "recordedOn": "2026-12-16",
+  "counts": {
+    "Epic": 1,
+    "Feature": 3,
+    "User Story": 9,
+    "Task": 18
+  },
+  "tasksResolved": 18,
+  "commentsVerified": 31,
+  "previousItemsUnchanged": 55,
+  "sprints": {
+    "4": {
+      "start": "2026-10-05",
+      "finish": "2026-10-23",
+      "counts": {
+        "Feature": 1,
+        "User Story": 3,
+        "Task": 6
+      },
+      "url": "https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_sprints/taskboard/MrLittleCoffee%20Team/MrLittleCoffee/Sprint_4"
+    },
+    "5": {
+      "start": "2026-10-26",
+      "finish": "2026-11-13",
+      "counts": {
+        "Feature": 1,
+        "User Story": 3,
+        "Task": 6
+      },
+      "url": "https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_sprints/taskboard/MrLittleCoffee%20Team/MrLittleCoffee/Sprint_5"
+    },
+    "6": {
+      "start": "2026-11-16",
+      "finish": "2026-12-18",
+      "counts": {
+        "Feature": 1,
+        "User Story": 3,
+        "Task": 6
+      },
+      "url": "https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_sprints/taskboard/MrLittleCoffee%20Team/MrLittleCoffee/Sprint_6"
+    }
+  },
+  "items": [
+    {
+      "ref": "E-03",
+      "id": 100,
+      "type": "Epic",
+      "state": "Resolved",
+      "url": "https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_workitems/edit/100"
+    },
+    {
+      "ref": "F-S4",
+      "id": 101,
+      "type": "Feature",
+      "state": "Resolved",
+      "url": "https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_workitems/edit/101"
+    },
+    {
+      "ref": "F-S5",
+      "id": 102,
+      "type": "Feature",
+      "state": "Resolved",
+      "url": "https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_workitems/edit/102"
+    },
+    {
+      "ref": "F-S6",
+      "id": 103,
+      "type": "Feature",
+      "state": "Resolved",
+      "url": "https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_workitems/edit/103"
+    },
+    {
+      "ref": "HU-S4-01",
+      "id": 104,
+      "type": "User Story",
+      "state": "Resolved",
+      "url": "https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_workitems/edit/104"
+    },
+    {
+      "ref": "T-S4-01",
+      "id": 105,
+      "type": "Task",
+      "state": "Resuelto",
+      "url": "https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_workitems/edit/105"
+    },
+    {
+      "ref": "T-S4-02",
+      "id": 106,
+      "type": "Task",
+      "state": "Resuelto",
+      "url": "https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_workitems/edit/106"
+    },
+    {
+      "ref": "HU-S4-02",
+      "id": 107,
+      "type": "User Story",
+      "state": "Resolved",
+      "url": "https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_workitems/edit/107"
+    },
+    {
+      "ref": "T-S4-03",
+      "id": 108,
+      "type": "Task",
+      "state": "Resuelto",
+      "url": "https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_workitems/edit/108"
+    },
+    {
+      "ref": "T-S4-04",
+      "id": 109,
+      "type": "Task",
+      "state": "Resuelto",
+      "url": "https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_workitems/edit/109"
+    },
+    {
+      "ref": "HU-S4-03",
+      "id": 110,
+      "type": "User Story",
+      "state": "Resolved",
+      "url": "https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_workitems/edit/110"
+    },
+    {
+      "ref": "T-S4-05",
+      "id": 111,
+      "type": "Task",
+      "state": "Resuelto",
+      "url": "https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_workitems/edit/111"
+    },
+    {
+      "ref": "T-S4-06",
+      "id": 112,
+      "type": "Task",
+      "state": "Resuelto",
+      "url": "https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_workitems/edit/112"
+    },
+    {
+      "ref": "HU-S5-01",
+      "id": 113,
+      "type": "User Story",
+      "state": "Resolved",
+      "url": "https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_workitems/edit/113"
+    },
+    {
+      "ref": "T-S5-01",
+      "id": 114,
+      "type": "Task",
+      "state": "Resuelto",
+      "url": "https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_workitems/edit/114"
+    },
+    {
+      "ref": "T-S5-02",
+      "id": 115,
+      "type": "Task",
+      "state": "Resuelto",
+      "url": "https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_workitems/edit/115"
+    },
+    {
+      "ref": "HU-S5-02",
+      "id": 116,
+      "type": "User Story",
+      "state": "Resolved",
+      "url": "https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_workitems/edit/116"
+    },
+    {
+      "ref": "T-S5-03",
+      "id": 117,
+      "type": "Task",
+      "state": "Resuelto",
+      "url": "https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_workitems/edit/117"
+    },
+    {
+      "ref": "T-S5-04",
+      "id": 118,
+      "type": "Task",
+      "state": "Resuelto",
+      "url": "https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_workitems/edit/118"
+    },
+    {
+      "ref": "HU-S5-03",
+      "id": 119,
+      "type": "User Story",
+      "state": "Resolved",
+      "url": "https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_workitems/edit/119"
+    },
+    {
+      "ref": "T-S5-05",
+      "id": 120,
+      "type": "Task",
+      "state": "Resuelto",
+      "url": "https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_workitems/edit/120"
+    },
+    {
+      "ref": "T-S5-06",
+      "id": 121,
+      "type": "Task",
+      "state": "Resuelto",
+      "url": "https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_workitems/edit/121"
+    },
+    {
+      "ref": "HU-S6-01",
+      "id": 122,
+      "type": "User Story",
+      "state": "Resolved",
+      "url": "https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_workitems/edit/122"
+    },
+    {
+      "ref": "T-S6-01",
+      "id": 123,
+      "type": "Task",
+      "state": "Resuelto",
+      "url": "https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_workitems/edit/123"
+    },
+    {
+      "ref": "T-S6-02",
+      "id": 124,
+      "type": "Task",
+      "state": "Resuelto",
+      "url": "https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_workitems/edit/124"
+    },
+    {
+      "ref": "HU-S6-02",
+      "id": 125,
+      "type": "User Story",
+      "state": "Resolved",
+      "url": "https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_workitems/edit/125"
+    },
+    {
+      "ref": "T-S6-03",
+      "id": 126,
+      "type": "Task",
+      "state": "Resuelto",
+      "url": "https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_workitems/edit/126"
+    },
+    {
+      "ref": "T-S6-04",
+      "id": 127,
+      "type": "Task",
+      "state": "Resuelto",
+      "url": "https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_workitems/edit/127"
+    },
+    {
+      "ref": "HU-S6-03",
+      "id": 128,
+      "type": "User Story",
+      "state": "Resolved",
+      "url": "https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_workitems/edit/128"
+    },
+    {
+      "ref": "T-S6-05",
+      "id": 129,
+      "type": "Task",
+      "state": "Resuelto",
+      "url": "https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_workitems/edit/129"
+    },
+    {
+      "ref": "T-S6-06",
+      "id": 130,
+      "type": "Task",
+      "state": "Resuelto",
+      "url": "https://dev.azure.com/MrLittleCoffee/MrLittleCoffee/_workitems/edit/130"
+    }
+  ],
+  "architectureEvidence": "https://github.com/Aldair-Guevara01/mr-little-coffee/blob/dbcdb4b/docs/ARQUITECTURA_Y_EVIDENCIAS_SPRINTS_4_6.md"
+}
