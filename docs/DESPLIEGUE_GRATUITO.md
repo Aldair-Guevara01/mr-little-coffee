@@ -2,6 +2,12 @@
 
 El proyecto representa un negocio ficticio. La compilación pública muestra un aviso de demostración y no solicita indexación en buscadores. La revisión local no sustituye la comprobación de la URL HTTPS una vez desplegada.
 
+## Sitio publicado
+
+[Abrir Mr. Little Coffee](https://mr-little-coffee.onrender.com).
+
+La demostración está publicada en Render Free con PostgreSQL 18 en Neon Free. El código desplegado corresponde a `d0f4475efd4fd65e84f77d2ac5e660ef3b586985`. Las cuentas y las contraseñas existentes se conservaron durante la transferencia.
+
 ## Alojamiento seleccionado
 
 Un servicio **Free de Render** ejecuta Next.js y NestJS en el mismo proceso y puerto. El navegador usa `/api` en el mismo origen: las cookies de sesión siguen siendo HttpOnly, Secure y SameSite=Lax. `TRUST_PROXY_HOPS=1` se utiliza exclusivamente detrás del proxy de Render.
@@ -21,6 +27,8 @@ Render gratuito se suspende tras 15 minutos sin tráfico y puede tardar aproxima
 ## Configuración de Render
 
 `render.yaml` fija `plan: free` y desactiva despliegues automáticos hasta comprobar la versión. El repositorio debe contener los cambios revisados.
+
+El servicio actual se creó directamente mediante el conector de Render con los valores de esta plantilla. Los secretos se generaron al crearlo y se entregaron como variables privadas. No se utilizó una contraseña de aprovisionamiento: la cuenta administrativa ya estaba restaurada en Neon.
 
 - `DATABASE_URL`: conexión TLS de Neon, como secreto.
 - `JWT_SECRET` y `CSRF_SECRET`: secretos nuevos, distintos y aleatorios. La plantilla los genera.
@@ -44,6 +52,8 @@ Estas pruebas utilizan exclusivamente `coffee_sprints_test`; no modifican la bas
 
 Los cambios de menú, inventario, eventos y horarios realizados en el panel se guardan directamente en PostgreSQL. Los cambios de código se compilan, verifican y despliegan como una nueva versión. Hacer una copia antes de migraciones; los datos y las fotos permanecen en Neon al reemplazar el código. Una reversión de código no revierte por sí sola una migración de base de datos.
 
+Para una actualización de código, subir la versión revisada a `main` y usar **Manual Deploy → Deploy latest commit** en [el servicio de Render](https://dashboard.render.com/web/srv-dchgmrafngtc73ee8dsg). Los despliegues automáticos permanecen desactivados. El usuario final conserva la misma dirección pública.
+
 No trasladar `.local`, archivos `.env`, copias de seguridad ni credenciales al repositorio. Las copias privadas se guardan fuera de los directorios públicos.
 
 ## Revisión del 16 de diciembre de 2026
@@ -52,4 +62,8 @@ La compilación de producción, la comprobación de tipos y el análisis de esti
 
 Se aplicaron los parches `semver@6.3.2` y `postcss-selector-parser@6.1.5`. La auditoría de dependencias de producción reporta cero vulnerabilidades conocidas. La auditoría que incluye herramientas de desarrollo conserva tres avisos moderados en `minimatch` y `glob`; sus correcciones exigen revisar versiones mayores de esas herramientas. No se declaran corregidos esos avisos.
 
-Las cuentas del propietario están conectadas. Los datos y las fotos se restauraron en un proyecto nuevo de Neon Free y se comprobaron sus conteos, las referencias de fotos y la exclusión de sesiones. El despliegue y la validación en la URL HTTPS real siguen pendientes. Los resultados y límites de la revisión están registrados en [la evidencia de lanzamiento](evidence/launch-validation.json).
+Las cuentas del propietario están conectadas. Los datos y las fotos se restauraron en un proyecto nuevo de Neon Free y se comprobaron sus conteos, las referencias de fotos y la exclusión de sesiones.
+
+La comprobación HTTPS pública pasó: páginas y archivos compilados, catálogo y fotos, acceso del administrador restaurado, cookies Secure/HttpOnly/SameSite, registro de cliente, permisos del panel, creación y cancelación de reserva, carga de foto, protección CSRF e inicio y cierre de sesión. Un segundo despliegue confirmó que la cuenta de prueba, la reserva cancelada, el producto oculto y los bytes de su foto persistieron. En Chrome también se verificaron inicio y menú, registro autorizado, perfil después de recargar, inicio y cierre de sesión.
+
+Se conservaron dos cuentas identificadas como QA, una reserva cancelada y un producto QA inactivo como evidencia. Ese producto no aparece en el catálogo público. Las comprobaciones realizadas terminaron sin fallas; no constituyen una garantía de ausencia de errores futuros ni una prueba de carga. Los resultados y límites están registrados en [la evidencia de lanzamiento](evidence/launch-validation.json).

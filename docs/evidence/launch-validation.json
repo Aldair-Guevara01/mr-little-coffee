@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2026-12-16T21:28:18.159Z",
-  "status": "local validation and cloud data migration passed; deployment pending",
+  "checkedAt": "2026-12-16T22:15:24.340Z",
+  "status": "published; local and public HTTPS validation passed",
   "application": "Mr. Little Coffee",
   "purpose": "fictional demonstration",
   "validation": {
@@ -103,12 +103,9 @@
     ]
   },
   "publication": {
-    "published": false,
-    "url": null,
-    "pending": [
-      "Deploy the reviewed source.",
-      "Verify real HTTPS, cookies, user journeys and restart persistence at the hosted URL."
-    ],
+    "published": true,
+    "url": "https://mr-little-coffee.onrender.com",
+    "pending": [],
     "databaseMigration": {
       "verifiedAt": "2026-12-16T22:05:06.534Z",
       "projectId": "late-bread-51902921",
@@ -129,6 +126,76 @@
         "inventory_balances": 0,
         "inventory_movements": 0
       }
-    }
+    },
+    "deployedCodeCommit": "d0f4475efd4fd65e84f77d2ac5e660ef3b586985",
+    "render": {
+      "workspaceId": "tea-dchgdf0m7kps73b1a8u0",
+      "serviceId": "srv-dchgmrafngtc73ee8dsg",
+      "plan": "free",
+      "region": "virginia",
+      "deployIds": [
+        "dep-dchgmrqfngtc73ee8g30",
+        "dep-dchgonnavr4c73fomtp0"
+      ],
+      "status": "live",
+      "autoDeploy": false
+    },
+    "neon": {
+      "organizationId": "org-ancient-dew-19258157",
+      "projectId": "late-bread-51902921",
+      "plan": "free",
+      "region": "aws-us-east-1",
+      "postgresVersion": 18
+    },
+    "httpsVerification": {
+      "checkedAt": "2026-12-16T22:09:02.824Z",
+      "url": "https://mr-little-coffee.onrender.com",
+      "passed": true,
+      "phase": "initial HTTPS",
+      "checks": [
+        "HTTPS API health",
+        "public pages, compiled assets, security headers, demo notice and noindex",
+        "anonymous admin isolation",
+        "restored administrator login and Secure HttpOnly SameSite session",
+        "ERP endpoints",
+        "restored catalogue and photos",
+        "customer registration and role isolation",
+        "reservation creation and cancellation",
+        "photo upload and delivery through public origin",
+        "CSRF origin rejection",
+        "logout, revoked session and customer login"
+      ],
+      "testData": "One identified QA customer, one cancelled reservation and one inactive QA product retained for persistence verification."
+    },
+    "redeployPersistence": {
+      "checkedAt": "2026-12-16T22:12:48.552Z",
+      "url": "https://mr-little-coffee.onrender.com",
+      "passed": true,
+      "phase": "after redeploy",
+      "checks": [
+        "HTTPS API health",
+        "public pages, compiled assets, security headers, demo notice and noindex",
+        "anonymous admin isolation",
+        "restored administrator login and Secure HttpOnly SameSite session",
+        "ERP endpoints",
+        "restored catalogue and photos",
+        "account, cancelled reservation, hidden product and exact photo bytes persisted after redeploy"
+      ]
+    },
+    "chromeVerification": {
+      "passed": true,
+      "checks": [
+        "home and menu rendered with restored photo",
+        "authorized customer registration",
+        "profile visible after reload",
+        "customer login and logout"
+      ],
+      "testData": "Second identified QA customer, explicitly approved by the owner."
+    },
+    "limitations": [
+      "These checks do not guarantee the absence of future defects.",
+      "No production load test was performed.",
+      "Free hosting has quotas, idle suspension and no uptime SLA."
+    ]
   }
 }
